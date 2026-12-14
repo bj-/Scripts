@@ -1,0 +1,1210 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ПМИ «Этап 1» · API — интерактивная коллекция</title><style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#16191f;--mute:#5d6573;--line:#e3e6eb;--code:#f3f4f7;
+--ok:#1a7f4b;--okbg:#e6f4ec;--bad:#c4321d;--badbg:#fbe9e6;--skip:#5b6472;--skipbg:#eceef2;--acc:#3557d6;
+--k:#7a3db8;--s:#0f7a5a;--n:#b35c00;--b:#3557d6}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--panel:#171a20;--ink:#e7e9ee;--mute:#99a1ae;--line:#272b33;--code:#1d2128;
+--ok:#4cc38a;--okbg:#13291f;--bad:#ff7a66;--badbg:#341b17;--skip:#a3abb8;--skipbg:#22262d;--acc:#8aa4ff;--k:#c49bff;--s:#6fd3a8;--n:#ffb366;--b:#8aa4ff}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;display:flex}
+.side-nav{position:sticky;top:0;height:100vh;width:290px;flex:none;overflow:auto;background:var(--panel);border-right:1px solid var(--line);padding:20px 12px}
+.brand{font-weight:700;font-size:16px;padding:0 10px 14px}.brand small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+nav a{display:grid;grid-template-columns:10px 34px 1fr auto;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:13px}
+nav a:hover{background:var(--code)}.nid{font-variant-numeric:tabular-nums;color:var(--mute)}.nt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nc{color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.dot{width:8px;height:8px;border-radius:50%}.nav-ok .dot{background:var(--ok)}.nav-bad .dot{background:var(--bad)}.nav-skip .dot{background:var(--line);outline:1px solid var(--skip)}
+main{flex:1;min-width:0;padding:28px 36px 60px;max-width:1500px}
+.top{display:flex;gap:24px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.eyebrow{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+h1{margin:4px 0 6px;font-size:28px;letter-spacing:-.01em}.lead{margin:0;color:var(--mute);max-width:720px}
+.stand{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:12px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace}
+.stand span{display:inline-block;width:78px;color:var(--mute);font-family:inherit}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tv{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}.tl{color:var(--mute);font-size:13px}.tl small{font-size:11px}
+.t-ok .tv{color:var(--ok)}.t-bad .tv{color:var(--bad)}.t-skip .tv{color:var(--skip)}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.toolbar{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:14px;flex-wrap:wrap}
+.chips{display:flex;gap:6px}.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#q{flex:1;min-width:220px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 10px;font:inherit}
+.pos{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:0 0 18px;scroll-margin-top:70px}
+.poshead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.pid{color:var(--acc);font-weight:600;font-size:12px}
+h2{margin:2px 0 8px;font-size:18px}.pbadges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.skip{background:var(--skipbg);color:var(--skip)}
+.banner{border-radius:10px;padding:10px 12px;margin:6px 0 10px;font-size:13px}.skipb{background:var(--skipbg);color:var(--ink)}
+details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-marker{display:none}
+.pmeta,.prep{margin:6px 0;font-size:13px}.pmeta>summary,.prep>summary{color:var(--mute);padding:4px 0}.pmeta>summary::before,.prep>summary::before{content:"▸ ";}
+.pmeta[open]>summary::before,.prep[open]>summary::before{content:"▾ "}
+.mrow{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:5px 0;border-top:1px dashed var(--line)}.mk{color:var(--mute)}
+.preptitle,.calllabel{font-size:12px;font-weight:600;color:var(--mute);margin:10px 0 4px}
+.steps{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.step{border:1px solid var(--line);border-radius:10px;border-left:4px solid var(--line)}
+.step.st-ok{border-left-color:var(--ok)}.step.st-bad{border-left-color:var(--bad)}.step.st-skip{border-left-color:var(--skip)}
+.step>summary{display:flex;align-items:center;gap:10px;padding:9px 12px}
+.num{flex:none;width:26px;height:26px;border-radius:7px;background:var(--code);display:grid;place-items:center;font-weight:700;font-size:12px}
+.stitle{font-weight:600;flex:1;min-width:0}.sm-wrap{display:flex;gap:6px;align-items:center;min-width:0;max-width:44%}
+.spath{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{flex:none;align-self:center;line-height:1.5;font-size:11px;border-radius:5px;padding:1px 6px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}.tag.neg{color:var(--n)}.tag.fin{color:var(--acc)}
+.sbody{padding:4px 12px 14px}
+.call{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.side{background:var(--code);border-radius:10px;padding:10px 12px;min-width:0}
+.sidehead{display:flex;align-items:center;gap:6px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:600;margin-bottom:6px}
+.arrow{font-size:14px;color:var(--acc)}.ms{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500}
+.copy{margin-left:auto;border:1px solid var(--line);background:var(--panel);color:var(--mute);border-radius:6px;font-size:11px;padding:1px 7px;cursor:pointer}
+.line{display:flex;gap:8px;align-items:center;min-width:0}.path{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.host{font:11px ui-monospace,Menlo,monospace;color:var(--mute);margin:2px 0 6px}
+.method{font:700 11px ui-monospace,Menlo,monospace;padding:2px 6px;border-radius:5px;color:#fff;flex:none}.method.sm{font-size:10px}
+.m-get{background:#2f7d4f}.m-post{background:#3557d6}.m-put{background:#a56a00}.m-patch{background:#7a3db8}.m-del{background:#c4321d}
+.code.c2,.code.c4,.code.c5{font:700 13px ui-monospace,Menlo,monospace;padding:2px 8px;border-radius:6px}
+.c2{background:var(--okbg);color:var(--ok)}.c4{background:#fff2dc;color:#9a5a00}.c5{background:var(--badbg);color:var(--bad)}
+@media (prefers-color-scheme:dark){.c4{background:#33270f;color:#ffbe5c}}
+.hdrs{font:11.5px/1.6 ui-monospace,Menlo,monospace;margin:6px 0}.hrow{display:flex;gap:6px;min-width:0}.hk{color:var(--k)}.hk::after{content:":"}.hv{color:var(--mute);overflow-wrap:anywhere}
+pre.code{margin:6px 0 0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word;max-height:420px;overflow:auto}
+.k{color:var(--k)}.s{color:var(--s)}.n{color:var(--n)}.b{color:var(--b)}
+.empty{color:var(--mute);font-style:italic;font-size:12px;margin-top:6px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.exp,.act{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
+.ch{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:600;margin-bottom:6px}
+.checks{list-style:none;margin:0;padding:0}.checks li{display:grid;grid-template-columns:18px minmax(0,1fr) minmax(0,1fr);gap:8px;padding:3px 0;border-top:1px dashed var(--line)}
+.checks li:first-child{border-top:0}.mark{font-weight:700}.y .mark{color:var(--ok)}.n .mark{color:var(--bad)}
+.ca{font:12px ui-monospace,Menlo,monospace;color:var(--mute);overflow-wrap:anywhere}.checks li.n .ca{color:var(--bad)}
+.skipbox{color:var(--mute)}.note{margin-top:8px;font-size:12px;color:var(--mute)}
+.pmireq{background:var(--code);border-radius:10px;padding:10px 12px}
+.final{margin-top:12px;border-radius:10px;background:var(--code);padding:10px 12px;font-size:13px}
+footer{color:var(--mute);font-size:12px;margin-top:20px}
+.hide{display:none!important}
+@media (max-width:1000px){.side-nav{display:none}main{padding:18px}.call,.cmp{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.sm-wrap{display:none}}
+@media print{.side-nav,.toolbar{display:none}details{display:block}.step>.sbody{display:block}}
+
+.step.st-none{border-left-color:var(--line)}.step.st-wait{border-left-color:#c28a00}.step.st-run{border-left-color:var(--acc)}
+.pill.wait{background:#fff2dc;color:#9a5a00}.pill.run{background:var(--code);color:var(--acc)}
+@media (prefers-color-scheme:dark){.pill.wait{background:#33270f;color:#ffbe5c}}
+.nav-part .dot{background:#c28a00}.nav-none .dot{background:var(--line);outline:1px solid var(--skip)}
+button.send{border:0;background:var(--acc);color:#fff;border-radius:8px;padding:7px 14px;font:600 13px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+button.send:hover{filter:brightness(1.08)}button.send:disabled,button:disabled{opacity:.45;cursor:default}
+button.send.mini{padding:4px 9px;font-size:11px;flex:none}
+button.ghost{border:1px solid var(--line);background:var(--panel);color:var(--mute);border-radius:8px;padding:6px 12px;font:13px inherit;font-family:inherit;cursor:pointer}
+button.danger{border:1px solid var(--line);background:var(--panel);color:var(--bad);border-radius:999px;padding:5px 12px;font:13px inherit;font-family:inherit;cursor:pointer}
+.actions{display:flex;gap:8px;margin:10px 0 4px}
+.editor{background:var(--code);border-radius:10px;padding:10px 12px;margin-top:8px}
+.urlrow{display:flex;gap:6px;align-items:center}
+.ed-method{font:700 12px ui-monospace,Menlo,monospace;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:5px}
+.ed-url{flex:1;min-width:0;font:13px ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:6px 8px}
+.editor textarea{width:100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 8px;resize:vertical}
+.lbl{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:600;margin:8px 0 3px}
+.jar{font:11px ui-monospace,Menlo,monospace;color:var(--mute);border:1px dashed var(--line);border-radius:5px;padding:2px 6px;white-space:nowrap}
+.files{margin-top:8px;font-size:12px;color:var(--mute);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.files code,.banner code,.hint code,fieldset code{font:11.5px ui-monospace,Menlo,monospace;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.hint{font-size:12px;color:var(--mute);margin:6px 0 0}
+.result{margin-top:4px}
+.errbox{margin-top:8px;background:var(--badbg);color:var(--bad);border-radius:8px;padding:8px 10px;font-size:13px}
+.bad-t{color:var(--bad)}.muted{color:var(--mute)}
+.tag.prep{color:var(--acc)}
+.checks li.p .mark{color:#c28a00}
+.mbtns{display:inline-flex;gap:4px;margin-left:8px}.mbtns button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;font-size:11px;padding:1px 8px;cursor:pointer}
+.mbtns.big{margin:6px 0 0}.mbtns.big button{font-size:13px;padding:5px 14px}
+.banner{background:#fff2dc;color:#6b4300;border-radius:10px;padding:10px 12px;margin:6px 0 10px;font-size:13px}
+@media (prefers-color-scheme:dark){.banner{background:#33270f;color:#ffd79a}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 18px;margin:0 0 14px}
+.panel>summary{padding:10px 0;font-weight:600}.panel>summary::before{content:"▸ ";color:var(--mute)}.panel[open]>summary::before{content:"▾ "}
+#env{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;padding-bottom:12px}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:8px 12px 10px;margin:0}legend{font-size:12px;color:var(--mute);font-weight:600;padding:0 4px}
+fieldset label{display:block;margin:6px 0}fieldset label span{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
+fieldset input,#vars input{width:100%;font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid var(--line);background:var(--code);color:var(--ink);border-radius:6px;padding:5px 7px}
+#vars table{width:100%;border-collapse:collapse;margin-bottom:10px}#vars td{padding:3px 6px 3px 0;vertical-align:middle}#vars td:first-child{width:210px;white-space:nowrap}
+.panelbtns{display:flex;gap:8px;padding-bottom:12px}
+.howto{font-size:13px;color:var(--mute);margin:0 0 12px;padding-left:18px}.howto li{margin:2px 0}
+#fileWarn{background:var(--badbg);color:var(--bad)}
+.envbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 4px}.envbar label{font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.envbar select{font:600 13px ui-monospace,Menlo,monospace;border:1px solid var(--line);background:var(--code);color:var(--ink);border-radius:6px;padding:5px 8px;min-width:180px}
+#envstatus{margin:2px 0 12px}
+.xvar{border:0;background:none;color:var(--mute);cursor:pointer;font-size:11px;padding:0 2px}.xvar:hover{color:var(--bad)}
+.brand .envtag{display:block;margin-top:6px}.brand .envtag b{font-family:ui-monospace,Menlo,monospace}
+</style></head><body>
+<aside class="side-nav"><div class="brand">ПМИ «Этап 1»<small>Раздел 8 · Backend API · коллекция</small><small class="envtag">Окружение: <b data-envname></b></small></div><nav></nav></aside>
+<main>
+<div class="banner" id="fileWarn" style="display:none"><b>Страница открыта как файл — запросы не уйдут.</b> Запустите <code>python3 tools/pmi8/serve.py</code> и откройте http://127.0.0.1:8765/</div>
+<header class="top"><div>
+  <div class="eyebrow">Коллекция API · ПМИ «Этап 1 — на утверждение», раздел 8</div>
+  <h1>Отправляем — получаем — сверяем с ПМИ</h1>
+  <p class="lead">Каждый шаг можно отправить на стенд: запрос заполнен по ПМИ и редактируется, ответ сервера сразу сверяется с ожидаемым результатом из ПМИ. Значения из ответов (токены, id) подставляются в следующие шаги автоматически.</p>
+</div></header>
+<div class="tiles">
+  <div class="tile t-ok"><div class="tv" id="t-pass">0</div><div class="tl">совпало с ПМИ</div></div>
+  <div class="tile t-bad"><div class="tv" id="t-fail">0</div><div class="tl">расхождение / ошибка</div></div>
+  <div class="tile t-skip"><div class="tv" id="t-none">0</div><div class="tl">ещё не проверено</div></div>
+  <div class="tile t-pct"><div class="tv" id="t-pct">—</div><div class="tl">отправленных шагов совпало</div><div class="bar"><i id="t-bar" style="width:0"></i></div></div>
+</div>
+<details class="panel"><summary>Как пользоваться</summary><ul class="howto">
+  <li><b>▶ Отправить</b> у шага — один запрос; <b>▶ Выполнить позицию</b> — все шаги позиции по порядку вместе с подготовкой (вход, языки региона); <b>▶ Выполнить всё</b> — все позиции, для которых заполнено окружение.</li>
+  <li>Запрос можно поменять прямо в карточке: метод, адрес, заголовки, тело. <code>{{переменная}}</code> подставляется при отправке. «Вернуть запрос по ПМИ» — откатить правки.</li>
+  <li>Справа от запроса — то, что реально ушло и пришло; ниже — ожидаемый результат ПМИ дословно и проверки по нему с фактическими значениями.</li>
+  <li><b>Кнопки «Сохранить» нет — поля сохраняются сами</b>, когда курсор уходит из поля (Tab, Enter или щелчок в другом месте). Так работают «Окружение» и «Переменные из ответов». Окружение пишется в файл <code>env-&lt;имя&gt;.yaml</code> рядом с <code>serve.py</code>, переменные из ответов — в браузере, отдельно для каждого окружения. Правки запроса в карточке шага <b>не сохраняются</b>: они действуют до перезагрузки страницы.</li>
+  <li><b>Окружения</b> — наборы данных для разных стендов: адреса, доступы, тестовые данные. Вверху панели «Окружение» можно выбрать окружение, создать новое (заполнится примером — стендом Dev из ПМИ) или сделать копию текущего и поменять в ней адреса. «+ Своя переменная» добавляет значение, которое можно подставлять в запросы как <code>{{имя}}</code>. Файлы <code>env-*.yaml</code> с паролями не коммитьте: шаблон для <code>.gitignore</code> лежит в сборке.</li>
+
+  <li>Шаг 4 позиции 1.39 меняет пароль администратора; исходный пароль возвращается следующим подготовительным шагом.</li>
+</ul></details>
+<details class="panel" id="envpanel"><summary>Окружение: <span data-envname></span> <span class="muted">(стенд, доступы, данные)</span></summary>
+  <div class="envbar"><label>Окружение <select id="envsel"></select></label><button class="ghost" id="envnew">+ Новое</button><button class="ghost" id="envcopy">Копия текущего</button><button class="ghost" id="envdel">Удалить</button></div>
+  <p class="hint" id="envstatus"></p><div id="env"></div>
+  <div class="panelbtns"><button class="ghost" id="addvar">+ Своя переменная</button><button class="ghost" id="resetenv">Заполнить примером (стенд Dev из ПМИ)</button></div></details>
+<details class="panel"><summary>Переменные из ответов</summary><div id="vars"></div>
+  <div class="panelbtns"><button class="danger" id="clearvars">Очистить переменные и сессии</button></div></details>
+<div class="toolbar">
+  <button class="send" id="runall">▶ Выполнить всё</button><button class="danger" id="stop" disabled>■ Стоп</button>
+  <div class="chips"><button class="chip on" data-f="all">Все</button><button class="chip" data-f="PASS">Совпало</button><button class="chip" data-f="FAIL">Расхождение</button><button class="chip" data-f="NONE">Не проверено</button></div>
+  <input id="q" type="search" placeholder="Поиск: путь, название шага, позиция…">
+  <button class="ghost" id="export">Экспорт результатов</button>
+</div>
+<div id="positions"></div>
+<footer>Запросы уходят через локальный сервер serve.py (127.0.0.1): у стендов нет CORS, а cookie админки хранится на нём. Токены на странице показаны сокращённо.</footer>
+</main>
+<script>const PMI = [{"id": "1.26", "title": "Реализация API «Авторизация — телефон, e-mail»", "steps": [{"n": 1, "group": "Позитивные сценарии", "title": "Получить способы входа", "request": ["POST /api/onStart", "installation_id: [UUID устройства]"], "expected": ["HTTP 200 OK", "В поле authProviders есть значения «phone» и «email»."]}, {"n": 2, "group": "Позитивные сценарии", "title": "Отправить код на телефон", "request": ["POST /api/auth/send-code", "{", "  \"phone\": \"+79000000001\"", "}"], "expected": ["HTTP 204 No Content", "Тело ответа пустое. Запрос на отправку кода принят."]}, {"n": 3, "group": "Позитивные сценарии", "title": "Подтвердить код с телефона", "request": ["POST /api/auth/verify-code", "{", "  \"phone\": \"+79000000001\",", "  \"code\": \"{код входа}\"", "}"], "expected": ["HTTP 200 OK", "В ответе есть accessToken и refreshToken."]}, {"n": 4, "group": "Позитивные сценарии", "title": "Отправить код на e-mail", "request": ["POST /api/auth/send-code", "{", "  \"email\": \"test@example.com\"", "}"], "expected": ["HTTP 204 No Content", "Тело ответа пустое. Запрос на отправку кода принят."]}, {"n": 5, "group": "Позитивные сценарии", "title": "Подтвердить код с e-mail", "request": ["POST /api/auth/verify-code", "{", "  \"email\": \"test@example.com\",", "  \"code\": \"{код входа}\"", "}"], "expected": ["HTTP 200 OK", "В ответе есть accessToken и refreshToken."]}, {"n": 6, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Телефон не в формате E.164 (без «+»)", "request": ["POST /api/auth/send-code", "{", "  \"phone\": \"89990000000\"", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422. В errors есть элемент с location = «body.phone».", "Код не отправлен."]}, {"n": 7, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Некорректный адрес e-mail", "request": ["POST /api/auth/send-code", "{", "  \"email\": \"user@\"", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422. В errors есть элемент с location = «body.email».", "Код не отправлен."]}, {"n": 8, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Неверный код", "request": ["POST /api/auth/verify-code", "{", "  \"phone\": \"+79000000001\",", "  \"code\": \"000000\"", "}"], "expected": ["HTTP 401 Unauthorized", "Тело ответа: title = «Unauthorized», status = 401.", "Токены не выданы."]}], "meta": {"Основание": "План работ, п. 1.26; ФТТ 4.1.1–4.1.8; 4.2. Справочно: ЧТЗ 3-1-1; API мобильного клиента (Bff Mob) 0.0.10", "Методы API": "POST /onStart; POST /auth/send-code; POST /auth/verify-code", "Предусловия": "Заданы параметры стенда (общие условия раздела); на тестовые телефон и e-mail стенд принимает код входа; для региона ru-ru включены способы входа phone и email", "Итоговый ожидаемый результат": "Вход по телефону и e-mail выполняется по одноразовому коду: код отправляется (204), после подтверждения выдаётся пара токенов (200); некорректный ввод отклоняется (401, 422)", "Отметка о приёмке": "☐ принято     ☐ принято с замечаниями     ☐ не принято", "Замечания": ""}}, {"id": "1.27", "title": "Реализация API «Управление сессиями и устройствами»", "steps": [{"n": 1, "group": "Позитивные сценарии", "title": "Обновить пару токенов", "request": ["POST /api/auth/refresh", "{", "  \"refreshToken\": \"{refreshToken}\"", "}"], "expected": ["HTTP 200 OK", "В ответе новые accessToken и refreshToken той же сессии; дальше используются они."]}, {"n": 2, "group": "Позитивные сценарии", "title": "Выйти из сессии", "request": ["POST /api/auth/logout", "Authorization: Bearer {accessToken}"], "expected": ["HTTP 204 No Content", "Тело ответа пустое."]}, {"n": 3, "group": "Позитивные сценарии", "title": "Запуск приложения в гостевом режиме (без входа)", "request": ["POST /api/onStart", "installation_id: [UUID устройства]", "Заголовок Authorization не передаётся."], "expected": ["HTTP 200 OK", "В ответе есть authProviders, alternativeLanguage, unsignedPreRegistrationDocs и onboardingStory."]}, {"n": 4, "group": "Позитивные сценарии", "title": "Получить документы в гостевом режиме", "request": ["GET /api/documents/unsigned?category=pre-registration", "installation_id: [UUID устройства]", "Заголовок Authorization не передаётся."], "expected": ["HTTP 200 OK", "В ответе есть массив unsignedDocs."]}, {"n": 5, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Обновление токенов access-токеном вместо refresh-токена", "request": ["POST /api/auth/refresh", "{", "  \"refreshToken\": \"{accessToken}\"", "}"], "expected": ["HTTP 401 Unauthorized", "Тело ответа: title = «Unauthorized», status = 401.", "Новая пара токенов не выдана."]}, {"n": 6, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Обновление токенов с пустым refresh-токеном", "request": ["POST /api/auth/refresh", "{", "  \"refreshToken\": \"\"", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422. В errors есть элемент с location = «body.refreshToken».", "Новая пара токенов не выдана."]}, {"n": 7, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Выход без заголовка Authorization", "request": ["POST /api/auth/logout"], "expected": ["HTTP 401 Unauthorized", "Тело ответа: title = «Unauthorized», status = 401."]}], "meta": {"Основание": "План работ, п. 1.27; ФТТ 4.1.5 (гостевой), 4.2. Справочно: ЧТЗ 3-1-1, 3-2-3; API мобильного клиента (Bff Mob) 0.0.10", "Методы API": "POST /auth/refresh; POST /auth/logout; POST /onStart; GET /documents/unsigned", "Предусловия": "Выполнен вход пользователя по телефону (позиция 1.26, шаги 2-3): получены accessToken и refreshToken", "Итоговый ожидаемый результат": "Сессия пользователя продлевается обменом refresh-токена и завершается выходом, гость без входа получает данные запуска и документы; ошибочные запросы отклоняются (401, 422)", "Отметка о приёмке": "☐ принято     ☐ принято с замечаниями     ☐ не принято", "Замечания": ""}}, {"id": "1.28", "title": "Реализация API «Структура «Дом → Комната → Устройство» (CRUD, часовые пояса)»", "steps": [{"n": 1, "group": "Позитивные сценарии", "title": "Получить каталог типов объектов", "request": ["GET /api/object-types", "Authorization: Bearer {accessToken}"], "expected": ["HTTP 200 OK", "Массив типов: у каждого id, kind («preset» или «custom»), name и levels (от 1 до 4 уровней)."]}, {"n": 2, "group": "Позитивные сценарии", "title": "Создать дом с часовым поясом", "request": ["POST /api/profiles/active/objects", "Authorization: Bearer {accessToken}", "{", "  \"name\": \"Тестовый дом\",", "  \"timezone\": \"Europe/Moscow\"", "}"], "expected": ["HTTP 201 Created", "typeKind = «free», typeId = null, timezone = «Europe/Moscow», childSectionCount = 1, shortcutCount = 0. id объекта - {objectId}."]}, {"n": 3, "group": "Позитивные сценарии", "title": "Создать дом без timezone (пояс берётся из clientTimezone)", "request": ["POST /api/profiles/active/objects", "Authorization: Bearer {accessToken}", "{", "  \"name\": \"Дача\",", "  \"clientTimezone\": \"Asia/Yekaterinburg\"", "}"], "expected": ["HTTP 201 Created", "timezone = «Asia/Yekaterinburg». id объекта - {objectId2}."]}, {"n": 4, "group": "Позитивные сценарии", "title": "Получить список объектов", "request": ["GET /api/profiles/active/objects", "Authorization: Bearer {accessToken}"], "expected": ["HTTP 200 OK", "Массив объектов, у каждого id, name и timezone."]}, {"n": 5, "group": "Позитивные сценарии", "title": "Получить карточку дома", "request": ["GET /api/objects/{objectId}", "Authorization: Bearer {accessToken}"], "expected": ["HTTP 200 OK", "В ответе есть id, name и timezone."]}, {"n": 6, "group": "Позитивные сценарии", "title": "Изменить название и часовой пояс дома", "request": ["PATCH /api/objects/{objectId}", "Authorization: Bearer {accessToken}", "{", "  \"name\": \"Тестовый дом (изм.)\",", "  \"timezone\": \"Europe/Kaliningrad\"", "}"], "expected": ["HTTP 200 OK", "name = «Тестовый дом (изм.)», timezone = «Europe/Kaliningrad»; остальные поля не изменились."]}, {"n": 7, "group": "Позитивные сценарии", "title": "Создать комнату «Гостиная»", "request": ["POST /api/objects/{objectId}/sections", "Authorization: Bearer {accessToken}", "{", "  \"name\": \"Гостиная\"", "}"], "expected": ["HTTP 201 Created", "level = 1, parentId = null; path - объект и раздел «Гостиная». id раздела - {sectionA}."]}, {"n": 8, "group": "Позитивные сценарии", "title": "Создать комнату «Спальня»", "request": ["POST /api/objects/{objectId}/sections", "Authorization: Bearer {accessToken}", "{", "  \"name\": \"Спальня\"", "}"], "expected": ["HTTP 201 Created", "level = 1. id раздела - {sectionB}."]}, {"n": 9, "group": "Позитивные сценарии", "title": "Создать вложенный раздел в «Гостиной»", "request": ["POST /api/objects/{objectId}/sections", "Authorization: Bearer {accessToken}", "{", "  \"parentId\": \"{sectionA}\",", "  \"name\": \"Зона отдыха\",", "  \"confirmFreeType\": true", "}"], "expected": ["HTTP 201 Created", "level = 2, parentId = {sectionA}; path заканчивается разделом «Зона отдыха» (промежуточные элементы path на стенде Dev задаёт заглушка Core). id раздела - {sectionC}."]}, {"n": 10, "group": "Позитивные сценарии", "title": "Получить разделы первого уровня", "request": ["GET /api/objects/{objectId}/sections", "Authorization: Bearer {accessToken}"], "expected": ["HTTP 200 OK", "parent.kind = «object»; в ответе есть items и pagination."]}, {"n": 11, "group": "Позитивные сценарии", "title": "Получить дерево дома", "request": ["GET /api/objects/{objectId}/tree?depth=2", "Authorization: Bearer {accessToken}"], "expected": ["HTTP 200 OK", "В ответе есть children с элементами kind = «section»."]}, {"n": 12, "group": "Позитивные сценарии", "title": "Переименовать комнату", "request": ["PATCH /api/sections/{sectionB}", "Authorization: Bearer {accessToken}", "{", "  \"name\": \"Детская\"", "}"], "expected": ["HTTP 200 OK", "name = «Детская»; последний элемент path - «Детская», fullName содержит «Детская»."]}, {"n": 13, "group": "Позитивные сценарии", "title": "Перенести вложенный раздел на первый уровень", "request": ["POST /api/sections/{sectionC}/move", "Authorization: Bearer {accessToken}", "{", "  \"newParentId\": null", "}"], "expected": ["HTTP 200 OK", "parentId = null, level = 1."]}, {"n": 14, "group": "Позитивные сценарии", "title": "Получить раздел", "request": ["GET /api/sections/{sectionC}", "Authorization: Bearer {accessToken}"], "expected": ["HTTP 200 OK", "В ответе есть id, level и name."]}, {"n": 15, "group": "Позитивные сценарии", "title": "Получить устройства (ярлыки) комнаты", "request": ["GET /api/sections/{sectionA}/shortcuts", "Authorization: Bearer {accessToken}"], "expected": ["HTTP 200 OK", "parent.kind = «section», parent.id = {sectionA}; items - ярлыки с kind = «deviceShortcut» (пустой массив, если устройств на разделе нет); есть pagination."]}, {"n": 16, "group": "Позитивные сценарии", "title": "Удалить раздел", "request": ["POST /api/sections/{sectionC}/delete", "Authorization: Bearer {accessToken}", "{", "  \"mode\": \"detach_shortcuts\"", "}"], "expected": ["HTTP 204 No Content", "Тело ответа пустое; в ответе GET /api/objects/{objectId}/sections раздела {sectionC} нет."]}, {"n": 17, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Создание объекта без названия", "request": ["POST /api/profiles/active/objects", "Authorization: Bearer {accessToken}", "{", "  \"timezone\": \"Europe/Moscow\"", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422. В errors есть элемент с location = «body.name».", "Объект не создан."]}, {"n": 18, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Создание объекта без timezone и clientTimezone", "request": ["POST /api/profiles/active/objects", "Authorization: Bearer {accessToken}", "{", "  \"name\": \"Тестовый дом\"", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422.", "Объект не создан."]}, {"n": 19, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Неизвестный часовой пояс", "request": ["POST /api/profiles/active/objects", "Authorization: Bearer {accessToken}", "{", "  \"name\": \"Тестовый дом\",", "  \"timezone\": \"Europe/Atlantis\"", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422.", "Объект не создан."]}, {"n": 20, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Создание раздела без названия", "request": ["POST /api/objects/{objectId}/sections", "Authorization: Bearer {accessToken}", "{", "  \"parentId\": null", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422. В errors есть элемент с location = «body.name».", "Раздел не создан."]}, {"n": 21, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Удаление с purge_shortcuts без подтверждения названия", "request": ["POST /api/objects/{objectId}/delete", "Authorization: Bearer {accessToken}", "{", "  \"mode\": \"purge_shortcuts\"", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422.", "Объект не удалён."]}, {"n": 22, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Глубина дерева больше 4", "request": ["GET /api/objects/{objectId}/tree?depth=5", "Authorization: Bearer {accessToken}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422.", "В errors указан параметр depth."]}, {"n": 23, "group": "Завершение", "title": "Удалить тестовые дома", "request": ["POST /api/objects/{objectId}/delete", "Authorization: Bearer {accessToken}", "{", "  \"mode\": \"purge_shortcuts\",", "  \"nameConfirm\": \"Тестовый дом (изм.)\"", "}", "Затем то же для {objectId2}:", "POST /api/objects/{objectId2}/delete", "Authorization: Bearer {accessToken}", "{", "  \"mode\": \"detach_shortcuts\"", "}"], "expected": ["HTTP 204 No Content", "На оба запроса; в ответе GET /api/profiles/active/objects объектов {objectId} и {objectId2} нет."]}], "meta": {"Основание": "План работ, п. 1.28; ФТТ 6.1.1, 6.1.4.3. Справочно: ЧТЗ 3-3-1; API мобильного клиента (Bff Mob) 0.0.10", "Методы API": "GET /object-types; GET /profiles/active/objects; POST /profiles/active/objects; GET /objects/{objectId}; PATCH /objects/{objectId}; POST /objects/{objectId}/delete; GET /objects/{objectId}/tree; GET /objects/{objectId}/sections; POST /objects/{objectId}/sections; GET /sections/{sectionId}; PATCH /sections/{sectionId}; POST /sections/{sectionId}/move; POST /sections/{sectionId}/delete; GET /sections/{sectionId}/shortcuts", "Предусловия": "Выполнен вход пользователя по телефону (позиция 1.26, шаги 2-3), получен {accessToken}. Объект - дом, разделы объекта - комнаты, ярлыки устройств - устройства на разделах", "Итоговый ожидаемый результат": "Структура «Дом → Комната → Устройство» ведётся через API: объекты и разделы создаются, читаются, изменяются, переносятся и удаляются, часовой пояс объекта задаётся и меняется (200, 201, 204); ошибочные запросы отклоняются (422) Проверяется контракт API мобильного клиента на стенде Dev с заглушкой Core (см. параметры стенда).", "Отметка о приёмке": "☐ принято     ☐ принято с замечаниями     ☐ не принято", "Замечания": ""}}, {"id": "1.29", "title": "Реализация API «GDPR — Соглашения»", "steps": [{"n": 1, "group": "Позитивные сценарии", "title": "Создать документ (административная панель)", "request": ["POST /api/documents", "{", "  \"regions\": [\"ru-ru\"],", "  \"category\": \"registration\",", "  \"name\": \"Тестовое соглашение\",", "  \"description\": null", "}"], "expected": ["HTTP 201 Created", "В ответе id документа - {documentId} и черновик версии draft, его id - {versionId}."]}, {"n": 2, "group": "Позитивные сценарии", "title": "Заполнить черновик версии", "request": ["PUT /api/documents/{documentId}/versions/{versionId}", "{", "  \"revision\": \"1.0.0\",", "  \"significant\": true,", "  \"translations\": [{", "    \"lang\": \"ru\",", "    \"title\": \"Тестовое соглашение\",", "    \"changelog\": null", "  }]", "}", "В translations - перевод на каждый основной язык региона (см. параметры стенда): для каждого lang и title."], "expected": ["HTTP 200 OK", "revision = «1.0.0», status = «draft»."]}, {"n": 3, "group": "Позитивные сценарии", "title": "Загрузить PDF документа для каждого основного языка региона (ниже - для ru; для других языков - тот же запрос с их lang в пути)", "request": ["PUT /api/documents/{documentId}/versions/{versionId}/files/ru", "Content-Type: multipart/form-data", "file = [соглашение.pdf]"], "expected": ["HTTP 201 Created", "У перевода ru и у других загруженных переводов заполнены url и size."]}, {"n": 4, "group": "Позитивные сценарии", "title": "Опубликовать версию", "request": ["POST /api/documents/{documentId}/versions/{versionId}/publish", "{", "  \"publishAt\": null", "}"], "expected": ["HTTP 200 OK", "status = «published»; у перевода ru заполнен hash."]}, {"n": 5, "group": "Позитивные сценарии", "title": "Получить неподписанные документы (мобильный клиент)", "request": ["GET /api/documents/unsigned?category=registration", "Authorization: Bearer {accessToken}", "installation_id: [UUID устройства]"], "expected": ["HTTP 200 OK", "В unsignedDocs есть документ {documentId} с revision = «1.0.0». Хеш перевода ru (поле hash элемента documentContents с lang = «ru») - {hash}."]}, {"n": 6, "group": "Позитивные сценарии", "title": "Принять документ", "request": ["POST /api/documents/accept", "Authorization: Bearer {accessToken}", "installation_id: [UUID устройства]", "{", "  \"items\": [{", "    \"documentId\": \"{documentId}\",", "    \"revision\": \"1.0.0\",", "    \"lang\": \"ru\",", "    \"hash\": \"{hash}\"", "  }]", "}"], "expected": ["HTTP 200 OK", "В receipts одна квитанция с documentId, acceptedAt и receipt."]}, {"n": 7, "group": "Позитивные сценарии", "title": "Получить историю принятия", "request": ["GET /api/documents/history", "Authorization: Bearer {accessToken}", "installation_id: [UUID устройства]"], "expected": ["HTTP 200 OK", "В ответе есть массив documents."]}, {"n": 8, "group": "Позитивные сценарии", "title": "Повторно получить неподписанные документы", "request": ["GET /api/documents/unsigned?category=registration", "Authorization: Bearer {accessToken}", "installation_id: [UUID устройства]"], "expected": ["HTTP 200 OK", "В ответе есть массив unsignedDocs."]}, {"n": 9, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Создание документа в несуществующем регионе", "request": ["POST /api/documents", "{", "  \"regions\": [\"xx-xx\"],", "  \"category\": \"registration\",", "  \"name\": \"Тестовое соглашение\",", "  \"description\": null", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422.", "Документ не создан."]}, {"n": 10, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Неизвестная категория документов", "request": ["GET /api/documents/unsigned?category=unknown", "Authorization: Bearer {accessToken}", "installation_id: [UUID устройства]"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422.", "В errors указан параметр category."]}, {"n": 11, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Принятие с изменённым хешем (выполняется до шага 6, пока документ не принят)", "request": ["POST /api/documents/accept", "Authorization: Bearer {accessToken}", "installation_id: [UUID устройства]", "Тело как в шаге 6, в hash изменён последний символ."], "expected": ["HTTP 409 Conflict", "Тело ответа: title = «Conflict», status = 409, detail = «Документы не приняты: не удалось подтвердить их содержимое. Обновите список документов и повторите.». Принятие не зафиксировано."]}, {"n": 12, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Завершение: архивировать тестовый документ", "request": ["POST /api/documents/{documentId}/archive", "Тела нет."], "expected": ["HTTP 200 OK", "Документ выведен в архив; тестовое соглашение больше не выдаётся пользователям стенда."]}], "meta": {"Основание": "План работ, п. 1.29; ФТТ 5.1.1–5.1.4, 5.2. Справочно: ЧТЗ 3-2-1, 3-2-2; API административной панели (Bff Admin) 0.0.8, API мобильного клиента (Bff Mob) 0.0.10", "Методы API": "Административная панель: POST /documents; PUT /documents/{documentId}/versions/{versionId}; PUT /documents/{documentId}/versions/{versionId}/files/{lang}; POST /documents/{documentId}/versions/{versionId}/publish; POST /documents/{documentId}/archive. Мобильный клиент: GET /documents/unsigned; POST /documents/accept; GET /documents/history", "Предусловия": "Выполнен вход администратора (позиция 1.39, шаг 1) и пользователя (позиция 1.26, шаги 2-3); подготовлен PDF-файл до 4 МБ", "Итоговый ожидаемый результат": "Соглашение публикуется через API административной панели, выдаётся пользователю через API мобильного клиента, его принятие подтверждается квитанцией (200), история принятия и список неподписанных документов выдаются (200); ошибочные запросы отклоняются (409, 422)", "Отметка о приёмке": "☐ принято     ☐ принято с замечаниями     ☐ не принято", "Замечания": ""}}, {"id": "1.30", "title": "Реализация API «Пэринг устройств (Wi-Fi discovery)»", "steps": [{"n": 1, "group": "Позитивные сценарии", "title": "Привязать устройство к пользователю", "request": ["POST /provisioning", "{", "  \"deviceId\": \"[ID устройства A]\"", "}"], "expected": ["HTTP 200 OK", "В ответе deviceId - UUID карточки устройства, {deviceA}."]}, {"n": 2, "group": "Позитивные сценарии", "title": "Повторно привязать то же устройство", "request": ["POST /provisioning", "{", "  \"deviceId\": \"[ID устройства A]\"", "}"], "expected": ["HTTP 200 OK", "deviceId = {deviceA} (тот же UUID)."]}, {"n": 3, "group": "Позитивные сценарии", "title": "Найти устройство в списке привязанных", "request": ["GET /devices?id={deviceA}"], "expected": ["HTTP 200 OK", "В массиве один элемент: id = {deviceA}, type = 24, paired = true."]}, {"n": 4, "group": "Позитивные сценарии", "title": "Отвязать устройство", "request": ["DELETE /provisioning", "{", "  \"deviceId\": \"{deviceA}\"", "}"], "expected": ["HTTP 204 No Content", "Тело ответа пустое."]}, {"n": 5, "group": "Позитивные сценарии", "title": "Запросить карточку отвязанного устройства", "request": ["GET /devices/{deviceA}"], "expected": ["HTTP 404 Not Found", "Тело ответа: title = «Not Found», status = 404.", "Карточка удалена."]}, {"n": 6, "group": "Позитивные сценарии", "title": "Привязать устройство снова", "request": ["POST /provisioning", "{", "  \"deviceId\": \"[ID устройства A]\"", "}"], "expected": ["HTTP 200 OK", "В ответе deviceId - UUID новой карточки; дальше {deviceA} - это значение."]}, {"n": 8, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Идентификатор не из 32 шестнадцатеричных символов", "request": ["POST /provisioning", "{", "  \"deviceId\": \"12345\"", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422.", "В errors есть элемент о поле deviceId.", "Устройство не привязано."]}, {"n": 9, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Привязка без идентификатора устройства", "request": ["POST /provisioning", "{", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422.", "В errors есть элемент о поле deviceId."]}, {"n": 10, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Устройство с таким идентификатором не обнаружено", "request": ["POST /provisioning", "{", "  \"deviceId\": \"ffffffffffffffffffffffffffffffff\"", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422.", "Устройство не привязано."]}, {"n": 11, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Отвязка устройства, которое не привязано к пользователю", "request": ["DELETE /provisioning", "{", "  \"deviceId\": \"ffffffffffffffffffffffffffffffff\"", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422."]}], "meta": {"Основание": "План работ, п. 1.30; ФТТ 8.1.2.1–8.1.2.3. Справочно: ЧТЗ 3-4-1; IoT API 0.0.1 (локальный стенд)", "Методы API": "POST /provisioning; DELETE /provisioning; GET /devices; GET /devices/{id}", "Предусловия": "Термоголовки A и B (тип 24) прошли сопряжение на локальном стенде и не привязаны к другому пользователю; виртуального устройства с этими термоголовками нет. Устройства для показа: хаб Hommyn Hub HH-01 (тип 22), прошивка 1.25; устройства A и B - термоголовки ROYAL THERMO Smart Heat и ROYAL THERMO Smart Heat 2.0; датчик температуры и влажности THS30ZB (тип 92). Версия прошивки хаба и модели устройств называются на показе; на отдельном телефоне открыто приложение Hommyn с этими устройствами для сверки состояния в позициях 1.31, 1.32 ", "Итоговый ожидаемый результат": "Устройство, прошедшее сопряжение, привязывается к пользователю (200), повторная привязка возвращает ту же карточку, отвязка удаляет карточку (204); ошибочные запросы отклоняются (422)", "Отметка о приёмке": "☐ принято     ☐ принято с замечаниями     ☐ не принято", "Замечания": ""}}, {"id": "1.31", "title": "Реализация API «Управление устройствами (лок. сеть + облако + fallback)»", "steps": [{"n": 1, "group": "Позитивные сценарии", "title": "Проверить связь с брокером", "request": ["GET /health"], "expected": ["HTTP 200 OK", "status = «ok», mqttConnected = true."]}, {"n": 2, "group": "Позитивные сценарии", "title": "Получить список устройств", "request": ["GET /devices"], "expected": ["HTTP 200 OK", "В массиве есть {deviceA} и {deviceB}: type = 24, paired = true, online = true."]}, {"n": 3, "group": "Позитивные сценарии", "title": "Отфильтровать устройства по типу", "request": ["GET /devices?type=24"], "expected": ["HTTP 200 OK", "Все элементы с type = 24, среди них {deviceA} и {deviceB}."]}, {"n": 4, "group": "Позитивные сценарии", "title": "Получить состояние устройства", "request": ["GET /devices/{deviceA}"], "expected": ["HTTP 200 OK", "id = {deviceA}; есть поля mode, targetTemperature, measuredTemperature, online."]}, {"n": 5, "group": "Позитивные сценарии", "title": "Создать виртуальное устройство", "request": ["PUT /virtual-device", "{", "  \"leaderId\": \"{deviceA}\",", "  \"followerIds\": [\"{deviceB}\"]", "}"], "expected": ["HTTP 200 OK", "В ответе id - {virtualId}, leader.id = {deviceA}, в followers - {deviceB}."]}, {"n": 6, "group": "Позитивные сценарии", "title": "Включить ручной режим", "request": ["POST /command/{virtualId}", "{", "  \"mode\": \"manual\"", "}"], "expected": ["HTTP 202 Accepted", "status = «accepted», deviceId = {virtualId}; в members есть {deviceA} и {deviceB}, у обоих status = «accepted»."]}, {"n": 7, "group": "Позитивные сценарии", "title": "Получить состояние виртуального устройства", "request": ["GET /devices/{virtualId}", "Если состояние ещё не обновилось, запрос повторить через 5 секунд."], "expected": ["HTTP 200 OK", "virtual = true, mode = 1 (manual)."]}, {"n": 8, "group": "Позитивные сценарии", "title": "Сверка в Hommyn: открыть приложение Hommyn на отдельном телефоне", "request": [], "expected": ["Открыта главная страница приложения"]}, {"n": 9, "group": "Позитивные сценарии", "title": "Открыть карточки устройств A и B", "request": [], "expected": ["У устройств A и B ручной режим"]}, {"n": 10, "group": "Позитивные сценарии", "title": "Выключить устройство", "request": ["POST /command/{virtualId}", "{", "  \"mode\": \"off\"", "}"], "expected": ["HTTP 202 Accepted", "status = «accepted», в members есть {deviceA} и {deviceB}."]}, {"n": 11, "group": "Позитивные сценарии", "title": "Получить состояние виртуального устройства", "request": ["GET /devices/{virtualId}", "Если состояние ещё не обновилось, запрос повторить через 5 секунд."], "expected": ["HTTP 200 OK", "mode = 0 (off)."]}, {"n": 12, "group": "Позитивные сценарии", "title": "Сверка в Hommyn: открыть карточки устройств A и B", "request": [], "expected": ["Устройства A и B выключены"]}, {"n": 13, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Уставка вне диапазона 5-30 °C", "request": ["POST /command/{virtualId}", "{", "  \"temperature\": 35", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422.", "Команда не отправлена."]}, {"n": 14, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Две команды в одном запросе", "request": ["POST /command/{virtualId}", "{", "  \"mode\": \"manual\",", "  \"temperature\": 22", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422.", "Команда не отправлена."]}, {"n": 15, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Уставка выключенному устройству (после шага 9)", "request": ["POST /command/{virtualId}", "{", "  \"temperature\": 22", "}"], "expected": ["HTTP 409 Conflict", "Тело ответа: title = «Conflict», status = 409.", "Команда не отправлена."]}, {"n": 16, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Команда напрямую участнику виртуального устройства", "request": ["POST /command/{deviceA}", "{", "  \"mode\": \"manual\"", "}"], "expected": ["HTTP 409 Conflict", "Тело ответа: title = «Conflict», status = 409, virtualDeviceId = {virtualId}.", "Команда не отправлена: участникам виртуального устройства команды отправляются через его UUID."]}, {"n": 17, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Команда несуществующему устройству", "request": ["POST /command/00000000-0000-0000-0000-000000000000", "{", "  \"mode\": \"manual\"", "}"], "expected": ["HTTP 404 Not Found", "Тело ответа: title = «Not Found», status = 404."]}, {"n": 18, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "UUID устройства в неверном формате", "request": ["GET /devices/123"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422."]}], "meta": {"Основание": "План работ, п. 1.31; ФТТ 8.1.3, 8.1.4. Справочно: ЧТЗ 3-4-1; IoT API 0.0.1 (локальный стенд)", "Методы API": "GET /health; GET /devices; GET /devices/{id}; PUT /virtual-device; POST /command/{id}", "Предусловия": "Устройства A и B привязаны (позиция 1.30), их UUID - {deviceA} и {deviceB}; обе на связи. В шаге 5 из A и B собирается виртуальное устройство; команды его участникам отправляются через UUID виртуального устройства. Позиция выполняется вместе с позицией 1.44 (раздел 9)", "Итоговый ожидаемый результат": "Состояние устройств выдаётся (200), команды режима принимаются на виртуальное устройство и отправляются всем его участникам (202), состояние устройств меняется; ошибочные запросы отклоняются (404, 409, 422)", "Отметка о приёмке": "☐ принято     ☐ принято с замечаниями     ☐ не принято", "Замечания": ""}}, {"id": "1.32", "title": "Реализация API «Виртуальные привязки»", "steps": [{"n": 1, "group": "Позитивные сценарии", "title": "Создать виртуальное устройство с ведущим A", "request": ["PUT /virtual-device", "{", "  \"leaderId\": \"{deviceA}\",", "  \"followerIds\": []", "}"], "expected": ["HTTP 200 OK", "В ответе id - {virtualId}, leader.id = {deviceA}, followers пустой."]}, {"n": 2, "group": "Позитивные сценарии", "title": "Добавить ведомое устройство B", "request": ["POST /virtual-devices/{virtualId}/devices", "{", "  \"deviceId\": \"{deviceB}\"", "}"], "expected": ["HTTP 201 Created", "В followers есть {deviceB}."]}, {"n": 3, "group": "Позитивные сценарии", "title": "Получить виртуальное устройство", "request": ["GET /virtual-devices"], "expected": ["HTTP 200 OK", "В массиве один элемент: id = {virtualId}, leader.id = {deviceA}, в followers - {deviceB}."]}, {"n": 4, "group": "Позитивные сценарии", "title": "Групповая команда: ручной режим", "request": ["POST /command/{virtualId}", "{", "  \"mode\": \"manual\"", "}"], "expected": ["HTTP 202 Accepted", "В members есть {deviceA} и {deviceB}, у обоих status = «accepted»."]}, {"n": 5, "group": "Позитивные сценарии", "title": "Проверить синхронизацию", "request": ["GET /virtual-devices", "Если состояние ещё не обновилось, запрос повторить через 5 секунд."], "expected": ["HTTP 200 OK", "leader.mode = 1; у {deviceB} в followers mode = 1, targetTemperature равна leader.targetTemperature."]}, {"n": 6, "group": "Позитивные сценарии", "title": "Сверка в Hommyn: открыть приложение Hommyn - «Мои устройства», карточки устройств A и B", "request": [], "expected": ["У устройств A и B ручной режим и одинаковая уставка"]}, {"n": 7, "group": "Позитивные сценарии", "title": "Назначить ведущим устройство B", "request": ["PATCH /virtual-devices/{virtualId}/leader", "{", "  \"leaderId\": \"{deviceB}\"", "}"], "expected": ["HTTP 200 OK", "leader.id = {deviceB}, в followers - {deviceA}."]}, {"n": 8, "group": "Позитивные сценарии", "title": "Назначить датчиком-ориентиром устройство B", "request": ["PATCH /virtual-devices/{virtualId}/reference-sensor", "{", "  \"deviceId\": \"{deviceB}\"", "}"], "expected": ["HTTP 200 OK", "referenceSensorId = {deviceB}."]}, {"n": 9, "group": "Позитивные сценарии", "title": "Исключить ведомое устройство A", "request": ["DELETE /virtual-devices/{virtualId}/devices/{deviceA}"], "expected": ["HTTP 200 OK", "followers пустой, leader.id = {deviceB}."]}, {"n": 10, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Команда участнику напрямую, а не через виртуальное устройство", "request": ["POST /command/{deviceB}", "{", "  \"mode\": \"off\"", "}"], "expected": ["HTTP 409 Conflict", "Тело ответа: title = «Conflict», status = 409, virtualDeviceId = {virtualId}.", "Команда не отправлена."]}, {"n": 11, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Назначение ведущим устройства, которое уже ведущее", "request": ["PATCH /virtual-devices/{virtualId}/leader", "{", "  \"leaderId\": \"{deviceB}\"", "}"], "expected": ["HTTP 409 Conflict", "Тело ответа: title = «Conflict», status = 409.", "Состав не изменился."]}, {"n": 12, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Повторное добавление устройства из состава", "request": ["POST /virtual-devices/{virtualId}/devices", "{", "  \"deviceId\": \"{deviceB}\"", "}"], "expected": ["HTTP 409 Conflict", "Тело ответа: title = «Conflict», status = 409.", "Состав не изменился."]}, {"n": 13, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Исключение ведущего устройства", "request": ["DELETE /virtual-devices/{virtualId}/devices/{deviceB}"], "expected": ["HTTP 409 Conflict", "Тело ответа: title = «Conflict», status = 409.", "Состав не изменился."]}, {"n": 14, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Одно и то же устройство ведущим и ведомым", "request": ["PUT /virtual-device", "{", "  \"leaderId\": \"{deviceB}\",", "  \"followerIds\": [\"{deviceB}\"]", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422.", "Состав не изменился."]}, {"n": 15, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "UUID ведущего в неверном формате", "request": ["PATCH /virtual-devices/{virtualId}/leader", "{", "  \"leaderId\": \"abc\"", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422.", "Ведущее устройство не изменилось."]}, {"n": 16, "group": "Завершение", "title": "Удалить виртуальное устройство", "request": ["DELETE /virtual-devices/{virtualId}"], "expected": ["HTTP 204 No Content", "Тело ответа пустое."]}, {"n": 17, "group": "Завершение", "title": "Проверить, что виртуального устройства нет", "request": ["GET /virtual-devices"], "expected": ["HTTP 200 OK", "Пустой массив. Карточки {deviceA} и {deviceB} есть в GET /devices."]}], "meta": {"Основание": "План работ, п. 1.32; ФТТ 8.1.5. Справочно: ЧТЗ 3-4-1; IoT API 0.0.1 (локальный стенд)", "Методы API": "PUT /virtual-device; GET /virtual-devices; POST /virtual-devices/{id}/devices; PATCH /virtual-devices/{id}/leader; PATCH /virtual-devices/{id}/reference-sensor; DELETE /virtual-devices/{id}/devices/{deviceId}; DELETE /virtual-devices/{id}; POST /command/{id}", "Предусловия": "Термоголовки A и B привязаны (позиция 1.30), их UUID - {deviceA} и {deviceB}; обе на связи. Если виртуальное устройство осталось после позиции 1.31, шаг 1 заменяет его состав", "Итоговый ожидаемый результат": "Виртуальное устройство создаётся, его состав, ведущее устройство и датчик-ориентир меняются через API (200, 201), групповая команда уходит всем участникам (202), режим и уставка ведомого устройства синхронизируются с ведущим, виртуальное устройство удаляется (204); ошибочные запросы отклоняются (409, 422)", "Отметка о приёмке": "☐ принято     ☐ принято с замечаниями     ☐ не принято", "Замечания": ""}}, {"id": "1.33", "title": "Реализация API «OTA-обновление прошивки по локальной сети»", "steps": [{"n": 1, "group": "Позитивные сценарии", "title": "Проверить наличие обновления", "request": ["GET /api/devices/[UUID устройства]/firmware/check?currentVersion=1.0.0", "Authorization: Bearer {accessToken}"], "expected": ["HTTP 200 OK", "updateAvailable = true, latestVersion = «1.2.0»."]}, {"n": 2, "group": "Позитивные сценарии", "title": "Проверить обновление на последней версии", "request": ["GET /api/devices/[UUID устройства]/firmware/check?currentVersion=1.2.0", "Authorization: Bearer {accessToken}"], "expected": ["HTTP 200 OK", "updateAvailable = false, latestVersion = null."]}, {"n": 3, "group": "Позитивные сценарии", "title": "Получить список обновлений", "request": ["GET /api/devices/[UUID устройства]/firmware/updates?currentVersion=1.0.0", "Authorization: Bearer {accessToken}"], "expected": ["HTTP 200 OK", "В updates версии «1.2.0» и «1.1.0» (от новой к старой); у каждой releasedAt, releaseNotes и file: name, sizeBytes, sha256, downloadPath. Для 1.2.0 - {size}, {sha256} и {downloadPath}."]}, {"n": 4, "group": "Позитивные сценарии", "title": "Получить список обновлений на последней версии", "request": ["GET /api/devices/[UUID устройства]/firmware/updates?currentVersion=1.2.0", "Authorization: Bearer {accessToken}"], "expected": ["HTTP 200 OK", "updates - пустой массив."]}, {"n": 5, "group": "Позитивные сценарии", "title": "Скачать файл прошивки 1.2.0", "request": ["GET {downloadPath}", "Authorization: Bearer {accessToken}"], "expected": ["HTTP 200 OK", "Content-Type: application/octet-stream; Content-Disposition: attachment; filename=\"firmware-1.2.0.bin\". Размер файла равен {size}, SHA-256 файла равен {sha256}."]}, {"n": 6, "group": "Позитивные сценарии", "title": "Скачать файл прошивки 1.1.0", "request": ["GET /api/devices/[UUID устройства]/firmware/updates/1.1.0/file", "Authorization: Bearer {accessToken}"], "expected": ["HTTP 200 OK", "filename=\"firmware-1.1.0.bin\"; SHA-256 файла совпадает с sha256 версии 1.1.0 из шага 3 и отличается от {sha256}."]}, {"n": 7, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Версия не в формате X.Y.Z", "request": ["GET /api/devices/[UUID устройства]/firmware/check?currentVersion=1.0", "Authorization: Bearer {accessToken}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422.", "В errors указан параметр currentVersion."]}, {"n": 8, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Проверка без currentVersion", "request": ["GET /api/devices/[UUID устройства]/firmware/check", "Authorization: Bearer {accessToken}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422.", "В errors указан параметр currentVersion."]}, {"n": 9, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Скачивание версии, которой нет в каталоге", "request": ["GET /api/devices/[UUID устройства]/firmware/updates/9.9.9/file", "Authorization: Bearer {accessToken}"], "expected": ["HTTP 404 Not Found", "Тело ответа: title = «Not Found», status = 404.", "Файл не выдан."]}, {"n": 10, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Идентификатор устройства не UUID", "request": ["GET /api/devices/123/firmware/updates", "Authorization: Bearer {accessToken}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422.", "В errors указан параметр deviceId."]}], "meta": {"Основание": "План работ, п. 1.33; ФТТ 8.1.10.1, 8.1.10.14. Справочно: ЧТЗ 3-10-1; API мобильного клиента (Bff Mob) 0.0.10", "Методы API": "GET /devices/{deviceId}/firmware/check; GET /devices/{deviceId}/firmware/updates; GET /devices/{deviceId}/firmware/updates/{version}/file", "Предусловия": "Выполнен вход пользователя по телефону (позиция 1.26, шаги 2-3), получен {accessToken}. Для устройства [UUID устройства] в каталоге есть версии прошивки 1.1.0 и 1.2.0 (в документации API - устройство 00000000-0000-4000-8000-000000000001)", "Итоговый ожидаемый результат": "API сообщает о наличии обновления прошивки, выдаёт список версий с контрольными суммами и файлы прошивки, размер и SHA-256 которых совпадают с заявленными (200); ошибочные запросы отклоняются (404, 422)", "Отметка о приёмке": "☐ принято     ☐ принято с замечаниями     ☐ не принято", "Замечания": ""}}, {"id": "1.34", "title": "Реализация API «Права доступа (шеринг устройств, комнат, домов)»", "steps": [{"n": 1, "group": "Позитивные сценарии", "title": "Владелец: создать дом для доступа", "request": ["POST /api/profiles/active/objects", "Authorization: Bearer {tokenA}", "{", "  \"name\": \"Дом для доступа\",", "  \"timezone\": \"Europe/Moscow\"", "}"], "expected": ["HTTP 201 Created", "id объекта - {objectId}."]}, {"n": 2, "group": "Позитивные сценарии", "title": "Владелец: создать инвайт на телефон получателя", "request": ["POST /api/shares/invites", "Authorization: Bearer {tokenA}", "{", "  \"abstractionId\": \"{objectId}\",", "  \"abstractionType\": \"object\",", "  \"accessLevel\": \"lole\",", "  \"phone\": \"[телефон получателя]\",", "  \"availableUntil\": \"[дата и время через сутки, ISO 8601 UTC]\"", "}"], "expected": ["HTTP 201 Created", "Заголовок Location - путь инвайта. inviteeUserId = null, canScenarios = false, canShare = false, isOneTimeLink = true, maxUses = 1; есть accessUrl и key."]}, {"n": 3, "group": "Позитивные сценарии", "title": "Владелец: получить отправленные инвайты", "request": ["GET /api/shares/invites/sent", "Authorization: Bearer {tokenA}"], "expected": ["HTTP 200 OK", "В items есть [отправленный инвайт]; есть pagination."]}, {"n": 4, "group": "Позитивные сценарии", "title": "Владелец: изменить доступ в инвайте", "request": ["PATCH /api/shares/invites/[отправленный инвайт]", "Authorization: Bearer {tokenA}", "{", "  \"accessLevel\": \"mile\",", "  \"canScenarios\": true", "}"], "expected": ["HTTP 200 OK", "accessLevel = «mile», canScenarios = true, canShare = false."]}, {"n": 5, "group": "Позитивные сценарии", "title": "Получатель: получить полученные инвайты", "request": ["GET /api/shares/invites/received", "Authorization: Bearer {tokenB}"], "expected": ["HTTP 200 OK", "В items есть [полученный инвайт]."]}, {"n": 6, "group": "Позитивные сценарии", "title": "Получатель: принять инвайт", "request": ["POST /api/shares/invites/[полученный инвайт]/respond", "Authorization: Bearer {tokenB}", "{", "  \"action\": \"accept\"", "}"], "expected": ["HTTP 201 Created", "Заголовок Location - путь доступа. accessLevel = «hile», canScenarios = true, inviteId = [полученный инвайт]."]}, {"n": 7, "group": "Позитивные сценарии", "title": "Получатель: получить свои доступы", "request": ["GET /api/shares/accesses", "Authorization: Bearer {tokenB}"], "expected": ["HTTP 200 OK", "В items есть [доступ]."]}, {"n": 8, "group": "Позитивные сценарии", "title": "Владелец: получить доступы к дому", "request": ["GET /api/shares/accesses?abstractionId={objectId}", "Authorization: Bearer {tokenA}"], "expected": ["HTTP 200 OK", "В ответе есть items и pagination."]}, {"n": 9, "group": "Позитивные сценарии", "title": "Владелец: получить карточку доступа", "request": ["GET /api/shares/accesses/[доступ]", "Authorization: Bearer {tokenA}"], "expected": ["HTTP 200 OK", "id = [доступ]; есть creatorId и recipientId; validUntil = null (бессрочно)."]}, {"n": 10, "group": "Позитивные сценарии", "title": "Владелец: изменить доступ", "request": ["PATCH /api/shares/accesses/[доступ]", "Authorization: Bearer {tokenA}", "{", "  \"accessLevel\": \"hile\",", "  \"canShare\": true,", "  \"validUntil\": \"[дата и время через сутки, ISO 8601 UTC]\"", "}"], "expected": ["HTTP 200 OK", "accessLevel = «hile», canShare = true, validUntil - переданная дата."]}, {"n": 11, "group": "Позитивные сценарии", "title": "Владелец: отозвать доступ", "request": ["POST /api/shares/accesses/[доступ]/respond", "Authorization: Bearer {tokenA}", "{", "  \"action\": \"revoke\"", "}"], "expected": ["HTTP 204 No Content", "Тело ответа пустое."]}, {"n": 12, "group": "Позитивные сценарии", "title": "Владелец: создать инвайт по ссылке (без телефона и e-mail)", "request": ["POST /api/shares/invites", "Authorization: Bearer {tokenA}", "{", "  \"abstractionId\": \"{objectId}\",", "  \"abstractionType\": \"object\",", "  \"accessLevel\": \"lole\",", "  \"availableUntil\": \"[дата и время через сутки, ISO 8601 UTC]\"", "}"], "expected": ["HTTP 201 Created", "phone = null, email = null."]}, {"n": 13, "group": "Позитивные сценарии", "title": "Получатель: повторно принять полученный инвайт", "request": ["POST /api/shares/invites/[полученный инвайт]/respond", "Authorization: Bearer {tokenB}", "{", "  \"action\": \"accept\",", "  \"key\": \"[ключ полученного инвайта]\"", "}"], "expected": ["HTTP 201 Created", "accessLevel = «hile», inviteId = [полученный инвайт]."]}, {"n": 14, "group": "Позитивные сценарии", "title": "Получатель: отказаться от доступа", "request": ["POST /api/shares/accesses/[доступ]/respond", "Authorization: Bearer {tokenB}", "{", "  \"action\": \"reject\"", "}"], "expected": ["HTTP 204 No Content", "Тело ответа пустое."]}, {"n": 15, "group": "Позитивные сценарии", "title": "Получатель: отклонить инвайт", "request": ["POST /api/shares/invites/[полученный инвайт]/respond", "Authorization: Bearer {tokenB}", "{", "  \"action\": \"reject\"", "}"], "expected": ["HTTP 204 No Content", "Тело ответа пустое; доступ не выдан."]}, {"n": 16, "group": "Позитивные сценарии", "title": "Владелец: удалить инвайт", "request": ["DELETE /api/shares/invites/[отправленный инвайт]", "Authorization: Bearer {tokenA}"], "expected": ["HTTP 204 No Content", "Тело ответа пустое."]}, {"n": 17, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Срок принятия инвайта в прошлом", "request": ["POST /api/shares/invites", "Authorization: Bearer {tokenA}", "{", "  \"abstractionId\": \"{objectId}\",", "  \"abstractionType\": \"object\",", "  \"accessLevel\": \"lole\",", "  \"availableUntil\": \"2020-01-01T00:00:00Z\"", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422.", "Инвайт не создан."]}, {"n": 18, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Конец доступа раньше начала", "request": ["POST /api/shares/invites", "Authorization: Bearer {tokenA}", "{", "  \"abstractionId\": \"{objectId}\",", "  \"abstractionType\": \"object\",", "  \"accessLevel\": \"lole\",", "  \"availableUntil\": \"[дата и время через сутки, ISO 8601 UTC]\",", "  \"accessValidFrom\": \"2030-02-01T00:00:00Z\",", "  \"accessValidUntil\": \"2030-01-01T00:00:00Z\"", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422.", "Инвайт не создан."]}, {"n": 19, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Неизвестный уровень доступа", "request": ["POST /api/shares/invites", "Authorization: Bearer {tokenA}", "{", "  \"abstractionId\": \"{objectId}\",", "  \"abstractionType\": \"object\",", "  \"accessLevel\": \"admin\",", "  \"availableUntil\": \"[дата и время через сутки, ISO 8601 UTC]\"", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422. В errors есть элемент с location = «body.accessLevel».", "Инвайт не создан."]}, {"n": 20, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Карточка несуществующего инвайта", "request": ["GET /api/shares/invites/11111111-1111-4111-8111-111111111111", "Authorization: Bearer {tokenA}"], "expected": ["HTTP 404 Not Found", "Тело ответа: title = «Not Found», status = 404."]}, {"n": 21, "group": "Завершение", "title": "Удалить дом", "request": ["POST /api/objects/{objectId}/delete", "Authorization: Bearer {tokenA}", "{", "  \"mode\": \"detach_shortcuts\"", "}"], "expected": ["HTTP 204 No Content", "Тело ответа пустое."]}], "meta": {"Основание": "План работ, п. 1.34; ФТТ 10.1.1, 10.1.2, 10.1.4. Справочно: ЧТЗ 3-6-1; API мобильного клиента (Bff Mob) 0.0.10", "Методы API": "POST /shares/invites; GET /shares/invites/sent; GET /shares/invites/received; GET /shares/invites/{inviteId}; PATCH /shares/invites/{inviteId}; DELETE /shares/invites/{inviteId}; POST /shares/invites/{inviteId}/respond; GET /shares/accesses; GET /shares/accesses/{accessId}; PATCH /shares/accesses/{accessId}; POST /shares/accesses/{accessId}/respond; POST /profiles/active/objects", "Предусловия": "Выполнен вход двух пользователей (позиция 1.26, шаги 2-3): владельца - получен {tokenA}, и получателя с телефоном [телефон получателя] - получен {tokenB}", "Итоговый ожидаемый результат": "Владелец выдаёт доступ к дому по инвайту на телефон и по ссылке, меняет и отзывает доступ; получатель принимает и отклоняет инвайты и отказывается от доступа (200, 201, 204); ошибочные запросы отклоняются (404, 422) Проверяется контракт API мобильного клиента на стенде Dev с заглушкой Core (см. параметры стенда).", "Отметка о приёмке": "☐ принято     ☐ принято с замечаниями     ☐ не принято", "Замечания": ""}}, {"id": "1.35", "title": "Реализация API «Пуш-уведомления (FCM/APNs, мультиязычность)»", "steps": [{"n": 1, "group": "Позитивные сценарии", "title": "Отправить push-уведомление", "request": ["POST /api/push", "{", "  \"token\": \"[FCM-токен]\",", "  \"title\": \"Проверка push\",", "  \"body\": \"Тестовое уведомление ПМИ\"", "}"], "expected": ["HTTP 202 Accepted", "В ответе есть message_id, topic, partition и offset - сообщение опубликовано в брокер.", "На телефоне тестировщика получено уведомление «Проверка push»."]}, {"n": 2, "group": "Позитивные сценарии", "title": "Отправить push-уведомление с данными", "request": ["POST /api/push", "{", "  \"token\": \"[FCM-токен]\",", "  \"title\": \"Проверка данных\",", "  \"body\": \"Уведомление с данными\",", "  \"data\": {\"source\": \"pmi\"}", "}"], "expected": ["HTTP 202 Accepted", "В ответе есть message_id, topic, partition и offset - сообщение опубликовано в брокер.", "На телефоне тестировщика получено уведомление «Проверка данных»."]}, {"n": 3, "group": "Позитивные сценарии", "title": "Отправить SMS по шаблону (ru)", "request": ["POST /api/sms", "{", "  \"phone\": \"[телефон представителя Заказчика]\",", "  \"message_id\": \"{UUID сообщения}\",", "  \"template_id\": \"[UUID шаблона SMS]\",", "  \"language\": \"ru\",", "  \"code\": \"012345\",", "  \"expires_at\": \"2030-01-01T00:00:00Z\"", "}"], "expected": ["HTTP 202 Accepted", "В ответе есть message_id, topic, partition и offset - сообщение опубликовано в брокер.", "На телефон представителя Заказчика пришло SMS на русском языке с кодом 012345."]}, {"n": 4, "group": "Позитивные сценарии", "title": "Отправить письмо по шаблону (ru)", "request": ["POST /api/email", "{", "  \"email\": \"[e-mail для проверки доставки]\",", "  \"message_id\": \"{UUID сообщения}\",", "  \"template_id\": \"[UUID шаблона письма]\",", "  \"language\": \"ru\",", "  \"code\": \"012345\",", "  \"expires_at\": \"2030-01-01T00:00:00Z\"", "}"], "expected": ["HTTP 202 Accepted", "В ответе есть message_id, topic, partition и offset - сообщение опубликовано в брокер.", "На e-mail для проверки доставки пришло письмо на русском языке с кодом 012345."]}, {"n": 5, "group": "Позитивные сценарии", "title": "Отправить письмо на другом языке шаблона", "request": ["POST /api/email", "Тело как в шаге 4 с новым {UUID сообщения}, language = «[второй язык шаблона]»."], "expected": ["HTTP 202 Accepted", "В ответе есть message_id, topic, partition и offset - сообщение опубликовано в брокер.", "Пришло письмо с кодом 012345 на выбранном языке."]}], "meta": {"Основание": "План работ, п. 1.35; ФТТ 7.1.1–7.1.8, 7.2. Справочно: ЧТЗ 3-7-1, 3-7-2; API сервиса уведомлений (Local Tools · Notifications) 1.0.0", "Методы API": "POST /api/push; POST /api/sms; POST /api/email", "Предусловия": "Сервис уведомлений запущен на локальном стенде разработчика; на телефоне тестировщика установлено мобильное приложение, его FCM-токен - [FCM-токен] (push отправляются через Firebase); SMS отправляется на [телефон представителя Заказчика +79251646586], письма - на [e-mail для проверки доставки ]; на локальном стенде заведены шаблоны SMS и письма с переводами ru и [второй язык шаблона], их UUID - [UUID шаблона SMS] и [UUID шаблона письма]; {UUID сообщения} - новый UUID для каждого запроса (в штатной работе его формирует api-gw)", "Итоговый ожидаемый результат": "Сервис уведомлений принимает push, SMS и письма к отправке (202, сообщение опубликовано в брокер) и доставляет их на телефон тестировщика, телефон представителя Заказчика и e-mail для проверки доставки, в том числе на разных языках шаблона; некорректные запросы отклоняются (422)", "Отметка о приёмке": "☐ принято     ☐ принято с замечаниями     ☐ не принято", "Замечания": ""}}, {"id": "1.36", "title": "Реализация API «Сценарии по расписанию (cron + event engine)»", "steps": [{"n": 1, "group": "Позитивные сценарии", "title": "Создать дом для сценариев", "request": ["POST /api/profiles/active/objects", "Authorization: Bearer {accessToken}", "{", "  \"name\": \"Дом для сценариев\",", "  \"timezone\": \"Europe/Moscow\"", "}"], "expected": ["HTTP 201 Created", "id объекта - {objectId}."]}, {"n": 2, "group": "Позитивные сценарии", "title": "Создать сценарий по дням недели (пн-пт)", "request": ["POST /api/scenarios", "Authorization: Bearer {accessToken}", "{", "  \"abstractionId\": \"{objectId}\",", "  \"name\": \"Будни 07:30\",", "  \"scheduleType\": \"weekdays\",", "  \"scheduleWeekdays\": 31,", "  \"scheduleTime\": \"07:30\",", "  \"actions\": [", "    {", "      \"deviceId\": \"[UUID устройства]\",", "      \"params\": {\"mode\": \"manual\"}", "    }", "  ]", "}"], "expected": ["HTTP 201 Created", "Заголовок Location - путь сценария. scheduleType = «weekdays», scheduleWeekdays = 31, scheduleDates = null, enabled = true. id сценария - {scenarioId}."]}, {"n": 3, "group": "Позитивные сценарии", "title": "Создать разовый сценарий на дату испытаний", "request": ["POST /api/scenarios", "Authorization: Bearer {accessToken}", "{", "  \"abstractionId\": \"{objectId}\",", "  \"name\": \"Разовый запуск\",", "  \"scheduleType\": \"dates\",", "  \"scheduleDates\": [\"[дата испытаний, YYYY-MM-DD]\"],", "  \"scheduleTime\": \"[время через 5 минут, HH:MM]\",", "  \"actions\": [", "    {", "      \"deviceId\": \"[UUID устройства]\",", "      \"params\": {\"mode\": \"manual\"}", "    }", "  ]", "}"], "expected": ["HTTP 201 Created", "scheduleType = «dates», scheduleWeekdays = null. id сценария - {scenarioId2}."]}, {"n": 4, "group": "Позитивные сценарии", "title": "Получить сценарии дома", "request": ["GET /api/scenarios?abstractionId=[объект со сценариями]", "Authorization: Bearer {accessToken}"], "expected": ["HTTP 200 OK", "В items [сценарий] и [второй сценарий] по возрастанию createdAt; есть pagination."]}, {"n": 5, "group": "Позитивные сценарии", "title": "Получить сценарий", "request": ["GET /api/scenarios/[сценарий]", "Authorization: Bearer {accessToken}"], "expected": ["HTTP 200 OK", "scheduleTime = «07:30», в actions две команды."]}, {"n": 6, "group": "Позитивные сценарии", "title": "Изменить расписание: только суббота и воскресенье в 10:00", "request": ["PATCH /api/scenarios/[сценарий]", "Authorization: Bearer {accessToken}", "{", "  \"scheduleWeekdays\": 96,", "  \"scheduleTime\": \"10:00\"", "}"], "expected": ["HTTP 200 OK", "scheduleWeekdays = 96, scheduleTime = «10:00»."]}, {"n": 7, "group": "Позитивные сценарии", "title": "Сменить вид расписания на даты", "request": ["PATCH /api/scenarios/[сценарий]", "Authorization: Bearer {accessToken}", "{", "  \"scheduleType\": \"dates\",", "  \"scheduleDates\": [\"2030-01-01\"],", "  \"scheduleWeekdays\": null", "}"], "expected": ["HTTP 200 OK", "scheduleType = «dates», scheduleDates = [\"2030-01-01\"], scheduleWeekdays = null."]}, {"n": 8, "group": "Позитивные сценарии", "title": "Выключить сценарий", "request": ["PATCH /api/scenarios/[сценарий]", "Authorization: Bearer {accessToken}", "{", "  \"enabled\": false", "}"], "expected": ["HTTP 200 OK", "enabled = false."]}, {"n": 9, "group": "Позитивные сценарии", "title": "Отправить команду устройству вручную", "request": ["POST /api/commands", "Authorization: Bearer {accessToken}", "{", "  \"requestId\": \"[новый UUID]\",", "  \"initiator\": {", "    \"type\": \"user\",", "    \"userId\": \"[UUID пользователя]\",", "    \"serviceId\": \"[UUID виджета]\"", "  },", "  \"commands\": [", "    {", "      \"deviceId\": \"[UUID устройства]\",", "      \"params\": {\"mode\": \"manual\"}", "    }", "  ]", "}"], "expected": ["HTTP 202 Accepted", "requestId совпадает с переданным, status = «accepted»."]}, {"n": 10, "group": "Позитивные сценарии", "title": "Повторить ту же пачку команд", "request": ["Запрос шага 9 с тем же requestId."], "expected": ["HTTP 202 Accepted", "Тело ответа совпадает с ответом шага 9 (повтор по ключу идемпотентности)."]}, {"n": 11, "group": "Позитивные сценарии", "title": "Удалить сценарий", "request": ["DELETE /api/scenarios/[сценарий]", "Authorization: Bearer {accessToken}"], "expected": ["HTTP 204 No Content", "Тело ответа пустое."]}, {"n": 12, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Дни недели не переданы при scheduleType = weekdays", "request": ["POST /api/scenarios", "Authorization: Bearer {accessToken}", "{", "  \"abstractionId\": \"{objectId}\",", "  \"name\": \"Будни 07:30\",", "  \"scheduleType\": \"weekdays\",", "  \"scheduleTime\": \"07:30\",", "  \"actions\": [", "    {", "      \"deviceId\": \"[UUID устройства]\",", "      \"params\": {\"mode\": \"manual\"}", "    }", "  ]", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422.", "Сценарий не создан."]}, {"n": 13, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Переданы и даты, и дни недели", "request": ["POST /api/scenarios", "Authorization: Bearer {accessToken}", "{", "  \"abstractionId\": \"{objectId}\",", "  \"name\": \"Будни 07:30\",", "  \"scheduleType\": \"weekdays\",", "  \"scheduleWeekdays\": 31,", "  \"scheduleTime\": \"07:30\",", "  \"actions\": [", "    {", "      \"deviceId\": \"[UUID устройства]\",", "      \"params\": {\"mode\": \"manual\"}", "    }", "  ],", "  \"scheduleDates\": [\"2030-01-01\"]", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422.", "Сценарий не создан."]}, {"n": 14, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Время запуска вне формата HH:MM", "request": ["POST /api/scenarios", "Authorization: Bearer {accessToken}", "{", "  \"abstractionId\": \"{objectId}\",", "  \"name\": \"Будни 07:30\",", "  \"scheduleType\": \"weekdays\",", "  \"scheduleWeekdays\": 31,", "  \"scheduleTime\": \"25:00\",", "  \"actions\": [", "    {", "      \"deviceId\": \"[UUID устройства]\",", "      \"params\": {\"mode\": \"manual\"}", "    }", "  ]", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422. В errors есть элемент с location = «body.scheduleTime».", "Сценарий не создан."]}, {"n": 15, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Сценарий без команд", "request": ["POST /api/scenarios", "Authorization: Bearer {accessToken}", "{", "  \"abstractionId\": \"{objectId}\",", "  \"name\": \"Будни 07:30\",", "  \"scheduleType\": \"weekdays\",", "  \"scheduleWeekdays\": 31,", "  \"scheduleTime\": \"07:30\",", "  \"actions\": []", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422. В errors есть элемент с location = «body.actions».", "Сценарий не создан."]}, {"n": 16, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Команда от имени сценария из мобильного клиента", "request": ["POST /api/commands", "Authorization: Bearer {accessToken}", "{", "  \"requestId\": \"[новый UUID]\",", "  \"initiator\": {", "    \"type\": \"scenario\",", "    \"scenarioId\": \"{scenarioId2}\"", "  },", "  \"commands\": [", "    {", "      \"deviceId\": \"[UUID устройства]\",", "      \"params\": {\"mode\": \"manual\"}", "    }", "  ]", "}"], "expected": ["HTTP 403 Forbidden", "Тело ответа: title = «Forbidden», status = 403. Команда не отправлена."]}, {"n": 17, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Команда пользователя без serviceId", "request": ["POST /api/commands", "Authorization: Bearer {accessToken}", "{", "  \"requestId\": \"[новый UUID]\",", "  \"initiator\": {", "    \"type\": \"user\",", "    \"userId\": \"[UUID пользователя]\"", "  },", "  \"commands\": [", "    {", "      \"deviceId\": \"[UUID устройства]\",", "      \"params\": {\"mode\": \"manual\"}", "    }", "  ]", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422.", "Команда не отправлена."]}, {"n": 18, "group": "Завершение", "title": "Удалить дом", "request": ["POST /api/objects/{objectId}/delete", "Authorization: Bearer {accessToken}", "{", "  \"mode\": \"detach_shortcuts\"", "}"], "expected": ["HTTP 204 No Content", "Тело ответа пустое."]}], "meta": {"Основание": "План работ, п. 1.36; ФТТ 9.1.1–9.1.4. Справочно: ЧТЗ 3-5-1; API мобильного клиента (Bff Mob) 0.0.10", "Методы API": "POST /scenarios; GET /scenarios; GET /scenarios/{scenarioId}; PATCH /scenarios/{scenarioId}; DELETE /scenarios/{scenarioId}; POST /commands; POST /profiles/active/objects", "Предусловия": "Выполнен вход пользователя по телефону (позиция 1.26, шаги 2-3), получен {accessToken}; [UUID пользователя] - субъект этого токена. [UUID устройства] - любой UUID; команды устройствам на стенде Dev не отправляются, сценарии не запускаются; params команды - любой объект (в сценарии - включение ручного режима). [UUID виджета] - идентификатор виджета или кнопки", "Итоговый ожидаемый результат": "Сценарии по расписанию (по датам и по дням недели) создаются, изменяются, выключаются и удаляются через API, команды устройствам принимаются (200, 201, 202, 204); ошибочные запросы отклоняются (403, 422) Проверяется контракт API мобильного клиента на стенде Dev с заглушкой Core (см. параметры стенда).", "Отметка о приёмке": "☐ принято     ☐ принято с замечаниями     ☐ не принято", "Замечания": ""}}, {"id": "1.37", "title": "Реализация API «Поддержка — форма»", "steps": [{"n": 1, "group": "Позитивные сценарии", "title": "Отправить форму обращения", "request": ["POST /api/support", "Authorization: Bearer {accessToken}", "{", "  \"subject\": \"Не подключается термоголовка\",", "  \"category\": \"[код категории]\",", "  \"message\": \"После сброса термоголовка не находится при добавлении устройства.\"", "}"], "expected": ["HTTP 200 OK", "success = true."]}, {"n": 2, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Тема из одних пробелов", "request": ["POST /api/support", "Authorization: Bearer {accessToken}", "{", "  \"subject\": \"   \",", "  \"category\": \"[код категории]\",", "  \"message\": \"После сброса термоголовка не находится при добавлении устройства.\"", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422. В errors есть элемент с location = «body.subject».", "Форма не принята."]}, {"n": 3, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Нет текста обращения", "request": ["POST /api/support", "Authorization: Bearer {accessToken}", "{", "  \"subject\": \"Не подключается термоголовка\",", "  \"category\": \"[код категории]\"", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422. В errors есть элемент с location = «body.message».", "Форма не принята."]}, {"n": 4, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Тело не в формате JSON", "request": ["POST /api/support", "Authorization: Bearer {accessToken}", "Content-Type: text/plain", "Не подключается термоголовка"], "expected": ["HTTP 415 Unsupported Media Type", "Тело ответа: title = «Unsupported Media Type», status = 415. Форма не принята."]}, {"n": 5, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Отправка без входа", "request": ["POST /api/support", "Заголовок Authorization не передаётся.", "{", "  \"subject\": \"Не подключается термоголовка\",", "  \"category\": \"[код категории]\",", "  \"message\": \"После сброса термоголовка не находится при добавлении устройства.\"", "}"], "expected": ["HTTP 401 Unauthorized", "Тело ответа: title = «Unauthorized», status = 401.", "Форма не принята."]}], "meta": {"Основание": "План работ, п. 1.37; ФТТ 11.1.3.1. Справочно: ЧТЗ 3-12-3, 3-12-12; API мобильного клиента (Bff Mob) 0.0.10", "Методы API": "POST /support", "Предусловия": "Выполнен вход пользователя по телефону (позиция 1.26, шаги 2-3), получен {accessToken}. [код категории] - любая строка хотя бы с одним непробельным символом. По документации API ручка проверяет форму; обращение не сохраняется и не отправляется", "Итоговый ожидаемый результат": "Форма обращения в поддержку принимается через API (200); незаполненные поля, неверный формат тела и запрос без входа отклоняются (401, 415, 422)", "Отметка о приёмке": "☐ принято     ☐ принято с замечаниями     ☐ не принято", "Замечания": ""}}, {"id": "1.38", "title": "Реализация API «Голосовые ассистенты (Алиса)»", "steps": [{"n": 1, "group": "Позитивные сценарии", "title": "Проверить состояние", "request": ["Фраза в навыке:", "«проверь состояние»"], "expected": ["Алиса отвечает", "Называет состояние термоголовки: выключена."]}, {"n": 2, "group": "Позитивные сценарии", "title": "Включить термоголовку", "request": ["Фраза в навыке:", "«включи термоголовку»"], "expected": ["Алиса подтверждает включение", "На фразу «проверь состояние» Алиса называет состояние: включена, уставка {T} °C."]}, {"n": 3, "group": "Позитивные сценарии", "title": "Повысить температуру", "request": ["Фраза в навыке:", "«повысь температуру на два градуса»"], "expected": ["Алиса подтверждает команду", "На фразу «проверь состояние» Алиса называет уставку {T} + 2 °C."]}, {"n": 4, "group": "Позитивные сценарии", "title": "Понизить температуру", "request": ["Фраза в навыке:", "«понизь температуру на два градуса»"], "expected": ["Алиса подтверждает команду", "На фразу «проверь состояние» Алиса называет уставку {T} °C."]}, {"n": 5, "group": "Позитивные сценарии", "title": "Проверить состояние", "request": ["Фраза в навыке:", "«проверь состояние»"], "expected": ["Алиса отвечает", "Называет состояние: включена, уставка {T} °C."]}, {"n": 6, "group": "Позитивные сценарии", "title": "Выключить термоголовку", "request": ["Фраза в навыке:", "«выключи термоголовку»"], "expected": ["Алиса подтверждает выключение", "На фразу «проверь состояние» Алиса называет состояние: выключена."]}, {"n": 7, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Фраза, которую навык не распознаёт", "request": ["Фраза в навыке:", "«какая сегодня погода»"], "expected": ["Алиса сообщает, что команда не распознана", "На фразу «проверь состояние» Алиса называет прежние режим и уставку."]}, {"n": 8, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Повышение температуры у выключенной термоголовки (после шага 6)", "request": ["Фраза в навыке:", "«повысь температуру на два градуса»"], "expected": ["Алиса сообщает, что команда не выполнена", "На фразу «проверь состояние» Алиса называет состояние: выключена."]}], "meta": {"Основание": "План работ, п. 1.38; ФТТ 6.1.3.2, 12.1.4. Справочно: ЧТЗ 3-8-11, 3-9-2; Demo IoT API 0.0.1", "Методы API": "POST /alice/skill/webhook (вызывает Яндекс при каждой фразе в навыке); /oauth/authorize, /oauth/token (вызывает Яндекс при привязке аккаунта)", "Предусловия": "Навык открыт по адресу https://alice.yandex.ru/skill/e72a862f-f8e0-4ec9-8648-564555998a3f/; аккаунт Яндекса связан с учётной записью платформы (привязка выполнена в кабинете Яндекса, авторизация - по API-ключу); на локальном стенде в IoT API создано виртуальное устройство из термоголовок A и B (позиция 1.32, шаги 1-2), они на связи и выключены. Позиция выполняется вместе с позицией 1.46 (раздел 9)", "Итоговый ожидаемый результат": "Голосовые команды навыка Алисы (включение, выключение, изменение температуры, запрос состояния) выполняются на устройстве через вебхук навыка, состояние, которое называет Алиса, меняется; нераспознанные и невыполнимые команды на устройство не отправляются", "Отметка о приёмке": "☐ принято     ☐ принято с замечаниями     ☐ не принято", "Замечания": ""}}, {"id": "1.39", "title": "Реализация API «Авторизация (Административная часть)»", "steps": [{"n": 1, "group": "Позитивные сценарии", "title": "Войти как администратор", "request": ["POST /api/auth/login", "{", "  \"email\": \"root@example.com\",", "  \"password\": \"password\"", "}"], "expected": ["HTTP 200 OK", "В ответе id, email, role («root» или «admin»); установлен cookie __Host-sid."]}, {"n": 2, "group": "Позитивные сценарии", "title": "Получить текущую учётную запись", "request": ["GET /api/auth/me"], "expected": ["HTTP 200 OK", "email совпадает с e-mail входа."]}, {"n": 3, "group": "Позитивные сценарии", "title": "Получить открытые сессии", "request": ["GET /api/auth/sessions"], "expected": ["HTTP 200 OK", "В sessions есть сессия с current = true."]}, {"n": 4, "group": "Позитивные сценарии", "title": "Сменить пароль (с возвратом исходного пароля после проверки)", "request": ["POST /api/auth/change-password", "{", "  \"currentPassword\": \"password\",", "  \"newPassword\": \"password2\"", "}"], "expected": ["HTTP 204 No Content", "В ответе новый cookie __Host-sid; вход с новым паролем выполняется. После шага 7 выполняется вход с новым паролем (POST /api/auth/login, password = «password2»), затем исходный пароль возвращается тем же запросом: currentPassword - новый пароль, newPassword - исходный."]}, {"n": 5, "group": "Позитивные сценарии", "title": "Выйти", "request": ["POST /api/auth/logout"], "expected": ["HTTP 204 No Content", "Тело ответа пустое."]}, {"n": 6, "group": "Позитивные сценарии", "title": "Проверить завершение сессии", "request": ["GET /api/auth/me"], "expected": ["HTTP 401 Unauthorized", "Тело ответа: title = «Unauthorized», status = 401.", "Сессия завершена."]}, {"n": 7, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Вход с неверным паролем", "request": ["POST /api/auth/login", "{", "  \"email\": \"root@example.com\",", "  \"password\": \"wrong-password\"", "}"], "expected": ["HTTP 401 Unauthorized", "Тело ответа: title = «Unauthorized», status = 401.", "Сессия не выпущена."]}, {"n": 8, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Смена пароля с неверным текущим паролем (выполнив вход заново, как в шаге 1)", "request": ["POST /api/auth/change-password", "{", "  \"currentPassword\": \"wrong-password\",", "  \"newPassword\": \"password2\"", "}"], "expected": ["HTTP 403 Forbidden", "Тело ответа: title = «Forbidden», status = 403.", "Пароль не изменён."]}, {"n": 9, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Новый пароль совпадает с текущим", "request": ["POST /api/auth/change-password", "{", "  \"currentPassword\": \"password\",", "  \"newPassword\": \"password\"", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422.", "Пароль не изменён."]}], "meta": {"Основание": "План работ, п. 1.39; ФТТ 12.1.1.1; API административной панели (Bff Admin) 0.0.8", "Методы API": "POST /auth/login; GET /auth/me; GET /auth/sessions; POST /auth/change-password; POST /auth/logout", "Предусловия": "Есть учётная запись администратора; смена пароля проверяется на ней же, после проверки исходный пароль возвращается проверяющим (смена пароля завершает все сессии учётной записи)", "Итоговый ожидаемый результат": "Вход, просмотр учётной записи и сессий, смена пароля и выход администратора выполняются через API; неверный пароль и некорректная смена пароля отклоняются (401, 403, 422)", "Отметка о приёмке": "☐ принято     ☐ принято с замечаниями     ☐ не принято", "Замечания": ""}}, {"id": "1.40", "title": "Реализация API «Управление stories (создание, редактирование)»", "steps": [{"n": 1, "group": "Позитивные сценарии", "title": "Получить коллекции историй", "request": ["GET /api/collections"], "expected": ["HTTP 200 OK", "В collections есть коллекции с type «widgets», «onboarding», «faq». id коллекции «widgets» - {collectionId}."]}, {"n": 2, "group": "Позитивные сценарии", "title": "Создать историю", "request": ["POST /api/collections/{collectionId}/stories", "{", "  \"name\": \"Тестовая история\",", "  \"regions\": [\"ru-ru\"]", "}"], "expected": ["HTTP 201 Created", "status = «draft», slidesCount = 0. id истории - {storyId}."]}, {"n": 3, "group": "Позитивные сценарии", "title": "Загрузить картинку слайда", "request": ["POST /api/stories/{storyId}/media", "Content-Type: multipart/form-data", "file = [slide.png, 9:16]", "purpose = slide"], "expected": ["HTTP 201 Created", "В ответе id и url картинки. id - {slideMediaId}."]}, {"n": 4, "group": "Позитивные сценарии", "title": "Загрузить превью", "request": ["POST /api/stories/{storyId}/media", "Content-Type: multipart/form-data", "file = [preview.png, 1:1]", "purpose = storyPreview"], "expected": ["HTTP 201 Created", "id картинки - {previewMediaId}."]}, {"n": 5, "group": "Позитивные сценарии", "title": "Добавить слайд", "request": ["POST /api/stories/{storyId}/slides", "{", "  \"storyType\": \"widgets\",", "  \"type\": \"image\",", "  \"sortOrder\": null,", "  \"buttons\": {\"primary\": null, \"secondary\": null},", "  \"translations\": [{", "    \"lang\": \"ru\",", "    \"body\": {", "      \"mediaId\": \"{slideMediaId}\",", "      \"buttonLabels\": {\"primary\": null, \"secondary\": null}", "    }", "  }]", "}", "В translations - элемент на каждый основной язык региона (см. параметры стенда) с тем же mediaId."], "expected": ["HTTP 201 Created", "sortOrder = 1; у перевода ru есть картинка."]}, {"n": 6, "group": "Позитивные сценарии", "title": "Изменить историю", "request": ["PATCH /api/stories/{storyId}", "{", "  \"storyType\": \"widgets\",", "  \"name\": \"Тестовая история (изм.)\",", "  \"previewMediaId\": \"{previewMediaId}\",", "  \"slideDurationSec\": 7", "}"], "expected": ["HTTP 200 OK", "name и slideDurationSec изменены, preview заполнено, slidesCount = 1."]}, {"n": 7, "group": "Позитивные сценарии", "title": "Проверить готовность к публикации", "request": ["GET /api/stories/{storyId}/publish-check"], "expected": ["HTTP 200 OK", "canPublish = true, publishBlockers пустой."]}, {"n": 8, "group": "Позитивные сценарии", "title": "Опубликовать историю", "request": ["POST /api/stories/{storyId}/publish", "{", "  \"publishAt\": null,", "  \"availableUntil\": null", "}"], "expected": ["HTTP 200 OK", "status = «published»."]}, {"n": 9, "group": "Позитивные сценарии", "title": "Получить истории в мобильном клиенте", "request": ["GET /api/stories/widgets"], "expected": ["HTTP 200 OK", "В stories есть история {storyId} с previewUrl и одним слайдом."]}, {"n": 10, "group": "Позитивные сценарии", "title": "Снять историю с публикации", "request": ["POST /api/stories/{storyId}/unpublish"], "expected": ["HTTP 200 OK", "status = «draft»; в ответе GET /api/stories/widgets истории {storyId} нет."]}, {"n": 11, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Публикация истории без слайдов", "request": ["Создать историю по шагу 2, её id - {emptyStoryId}.", "POST /api/stories/{emptyStoryId}/publish", "{", "  \"publishAt\": null,", "  \"availableUntil\": null", "}"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422, publishBlockers содержит reason = «noSlides». История не опубликована."]}, {"n": 12, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Картинка слайда не 9:16", "request": ["POST /api/stories/{storyId}/media", "Content-Type: multipart/form-data", "file = [preview.png, 1:1]", "purpose = slide"], "expected": ["HTTP 422 Unprocessable Content", "Тело ответа: title = «Unprocessable Content», status = 422.", "Картинка не загружена."]}, {"n": 13, "group": "Негативные сценарии (ошибки ввода пользователя)", "title": "Файл не картинка", "request": ["POST /api/stories/{storyId}/media", "Content-Type: multipart/form-data", "file = [соглашение.pdf]", "purpose = slide"], "expected": ["HTTP 415 Unsupported Media Type", "Тело ответа: title = «Unsupported Media Type», status = 415.", "Файл не загружен."]}], "meta": {"Основание": "План работ, п. 1.40; ФТТ 12.1.1.6. Справочно: ЧТЗ 3-8-2, 3-8-5, 3-8-6; API административной панели (Bff Admin) 0.0.8, API мобильного клиента (Bff Mob) 0.0.10", "Методы API": "Административная панель: GET /collections; POST /collections/{id}/stories; POST /stories/{id}/media; POST /stories/{id}/slides; PATCH /stories/{id}; GET /stories/{id}/publish-check; POST /stories/{id}/publish; POST /stories/{id}/unpublish. Мобильный клиент: GET /stories/widgets", "Предусловия": "Выполнен вход администратора (позиция 1.39, шаг 1); подготовлены картинки слайда (9:16) от 720×1280 до 2160×3840 и превью (1:1) от 256×256 до 1024×1024; в коллекции виджетов для ru-ru есть место для ещё одной опубликованной истории", "Итоговый ожидаемый результат": "Истории создаются, редактируются, публикуются и снимаются с публикации через API административной панели, опубликованная история выдаётся в API мобильного клиента; некорректные действия отклоняются (415, 422)", "Отметка о приёмке": "☐ принято     ☐ принято с замечаниями     ☐ не принято", "Замечания": ""}}];
+const HIDDEN = ["1.30", "1.31", "1.32", "1.35", "1.38"];
+const PDF_B64 = "JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+ZW5kb2JqCjIgMCBvYmo8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PmVuZG9iagozIDAgb2JqPDwvVHlwZS9QYWdlL1BhcmVudCAyIDAgUi9NZWRpYUJveFswIDAgNTk1IDg0Ml0+PmVuZG9iagp0cmFpbGVyPDwvUm9vdCAxIDAgUj4+CiUlRU9GCg==";</script>
+<script>/* Файл окружения env-<имя>.yaml: плоский YAML «ключ: значение» без зависимостей.
+   Используется страницей (чтение/запись через serve.py) и сборкой (env.example.yaml). */
+'use strict';
+const ENVFILE = (() => {
+  const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$/;
+  const KEY_RE = /^[A-Za-z_$][\w$]*$/;
+
+  function parse(text) {
+    const out = {};
+    String(text).replace(/^﻿/, '').split(/\r?\n/).forEach((line, i) => {
+      const t = line.trim();
+      if (!t || t.startsWith('#') || t === '---') return;
+      const m = /^([A-Za-z_$][\w$]*)\s*:(?:\s+(.*))?$/.exec(t);
+      if (!m) throw new Error(`строка ${i + 1}: ожидается «ключ: значение», а не «${t.slice(0, 60)}»`);
+      const raw = (m[2] || '').trim();
+      let v;
+      let q;
+      if ((q = /^"((?:[^"\\]|\\.)*)"\s*(?:#.*)?$/.exec(raw))) v = JSON.parse(`"${q[1]}"`);
+      else if ((q = /^'((?:[^']|'')*)'\s*(?:#.*)?$/.exec(raw))) v = q[1].replace(/''/g, "'");
+      else if (/^["']/.test(raw)) throw new Error(`строка ${i + 1}: не закрыта кавычка`);
+      else v = raw.replace(/\s+#.*$/, '').trim();
+      if (v === '~' || v === 'null') v = '';
+      out[m[1]] = v;
+    });
+    return out;
+  }
+
+  /* keys — ключи по порядку; labels — {ключ: [группа, подпись]} */
+  function serialize(env, name, keys, labels) {
+    const lines = [
+      `# Окружение коллекции ПМИ: ${name}`,
+      '# Адреса стенда, доступы и тестовые данные. Файлы env-*.yaml не коммитьте: они в .gitignore.',
+      '# Страница перезаписывает этот файл при каждом изменении поля; свои комментарии здесь не сохранятся.',
+      '# Значения в двойных кавычках. Свою переменную можно добавить строкой  имя: "значение"  и использовать как {{имя}}.',
+    ];
+    let group = null;
+    keys.forEach((k) => {
+      if (!KEY_RE.test(k)) return;
+      const [g, l] = labels[k] || ['Свои переменные', ''];
+      if (g !== group) { lines.push('', `# --- ${g} ---`); group = g; }
+      const v = env[k] === undefined || env[k] === null ? '' : env[k];
+      lines.push(`${k}: ${JSON.stringify(typeof v === 'string' ? v : JSON.stringify(v))}${l ? '  # ' + l.replace(/\s+/g, ' ') : ''}`);
+    });
+    return lines.join('\n') + '\n';
+  }
+
+  return { NAME_RE, KEY_RE, parse, serialize };
+})();
+if (typeof module !== 'undefined') module.exports = ENVFILE;
+</script>
+<script>/* Шаги раздела 8 ПМИ «Этап 1» как запросы коллекции.
+ * Ожидания (checks) взяты из ПМИ; тексты ожидаемого результата подставляются из документа.
+ * Шаблоны: "{{var}}" в кавычках — подставляется JSON-значение, {{var}} внутри строки — текст.
+ * Встроенные: {{$uuid}}, {{$tomorrow}}.
+ */
+const ENV_DEFAULTS = {
+  mobBase: 'https://mobile.dev.viiitech.ru/api',
+  admBase: 'https://admin.dev.viiitech.ru/api',
+  iotBase: '',
+  notifyBase: '',
+  apiKey: 'secret',
+  otp: '123456',
+  phoneA: '+79000000001',
+  phoneB: '+79000000002',
+  email: 'test@example.com',
+  adminEmail: 'root@example.com',
+  adminPass: 'password',
+  adminPass2: 'password2',
+  installationId: '',
+  fwDevice: '00000000-0000-4000-8000-000000000001',
+  scnDevice: '00000000-0000-4000-8000-000000000001',
+  supportCategory: 'device',
+  deviceHwA: '',
+  deviceHwB: '',
+  fcmToken: '',
+  smsPhone: '+79251646586',
+  notifyEmail: '',
+  smsTemplateId: '',
+  emailTemplateId: '',
+  secondLang: 'en',
+  stubSentInvite: '00000000-0000-4000-8000-000000000802',
+  stubRecvInvite: '00000000-0000-4000-8000-000000000803',
+  stubRecvKey: 'Hy6tR3eW0qA9sD2fG5hJ8kL1zX4cV7bN0mQ3wE6rT9y',
+  stubAccess: '00000000-0000-4000-8000-000000000901',
+  stubScnObject: '00000000-0000-4000-8000-000000000201',
+  stubScn1: '00000000-0000-4000-8000-000000000a01',
+  stubScn2: '00000000-0000-4000-8000-000000000a02',
+};
+const ENV_LABELS = {
+  mobBase: ['Стенд', 'API мобильного клиента (bff-mob)'], admBase: ['Стенд', 'API админ-панели (bff-admin)'],
+  iotBase: ['Стенд', 'IoT API (локальный стенд, 1.30–1.32), напр. http://192.168.1.10:8080'],
+  notifyBase: ['Стенд', 'Сервис уведомлений (1.35), напр. http://192.168.1.10:8888'],
+  apiKey: ['Доступ', 'api-key мобильного клиента'], otp: ['Доступ', 'Код входа (на Dev — 123456)'],
+  phoneA: ['Доступ', 'Тестовый телефон'], phoneB: ['Доступ', 'Телефон получателя (1.34)'], email: ['Доступ', 'Тестовый e-mail'],
+  adminEmail: ['Доступ', 'Администратор: e-mail'], adminPass: ['Доступ', 'Администратор: пароль'], adminPass2: ['Доступ', 'Новый пароль для 1.39 (вернётся обратно)'],
+  installationId: ['Доступ', 'installation_id (UUID установки)'],
+  fwDevice: ['Данные', 'Устройство с прошивками (1.33)'], scnDevice: ['Данные', '[UUID устройства] для сценариев (1.36)'], supportCategory: ['Данные', '[код категории] обращения (1.37)'],
+  deviceHwA: ['IoT', '[ID устройства A] — 32 hex из сопряжения'], deviceHwB: ['IoT', '[ID устройства B] — 32 hex из сопряжения'],
+  fcmToken: ['Уведомления', '[FCM-токен] телефона'], smsPhone: ['Уведомления', '[телефон представителя Заказчика] для SMS'], notifyEmail: ['Уведомления', '[e-mail для проверки доставки]'], smsTemplateId: ['Уведомления', '[UUID шаблона SMS]'], emailTemplateId: ['Уведомления', '[UUID шаблона письма]'], secondLang: ['Уведомления', '[второй язык шаблона]'],
+  stubSentInvite: ['Заглушка Core', '[отправленный инвайт]'], stubRecvInvite: ['Заглушка Core', '[полученный инвайт]'], stubRecvKey: ['Заглушка Core', '[ключ полученного инвайта]'],
+  stubAccess: ['Заглушка Core', '[доступ]'], stubScnObject: ['Заглушка Core', '[объект со сценариями]'], stubScn1: ['Заглушка Core', '[сценарий]'], stubScn2: ['Заглушка Core', '[второй сценарий]'],
+};
+
+const HM = 'api-key: {{apiKey}}\nAccept-Language: ru-ru';
+const HMI = HM + '\ninstallation_id: {{installationId}}';
+const HMA = HM + '\nAuthorization: Bearer {{acc}}';
+const HMAI = HMA + '\ninstallation_id: {{installationId}}';
+const HMB = HM + '\nAuthorization: Bearer {{accB}}';
+const HI = 'Authorization: Bearer {{acc}}';
+const UC = 'Unprocessable Content';
+const P = (code, title) => ['problem', code, title];
+
+const LOGIN = (v = 'acc', phone = '{{phoneA}}', label = 'Вход пользователя (позиция 1.26, шаги 2-3)') => [
+  { n: 'П', prep: true, title: `${label}: отправить код`, m: 'POST', u: '{{mobBase}}/auth/send-code', h: HM, b: { phone }, checks: [['status', 204]] },
+  { n: 'П', prep: true, title: `${label}: подтвердить код`, m: 'POST', u: '{{mobBase}}/auth/verify-code', h: HM, b: { phone, code: '{{otp}}' },
+    cap: { [v]: 'accessToken', [v + 'Refresh']: 'refreshToken' }, checks: [['status', 200], ['has', 'accessToken']] },
+];
+const ALOGIN = (jar) => ({ n: 'П', prep: true, title: 'Вход администратора (позиция 1.39, шаг 1)', m: 'POST', u: '{{admBase}}/auth/login', jar,
+  b: { email: '{{adminEmail}}', password: '{{adminPass}}' }, checks: [['status', 200]] });
+const REGION = (jar) => ({ n: 'П', prep: true, title: 'Основные языки региона ru-ru (primary = true)', m: 'GET', u: '{{admBase}}/settings/regions/ru-ru', jar,
+  cap: { langs: (j) => (j.languages || []).filter((x) => x.primary).map((x) => x.lang) }, checks: [['status', 200]] });
+const listOf = (j) => (Array.isArray(j) ? j : (j && j.items) || []);
+const scnAct = [{ deviceId: '{{scnDevice}}', params: { mode: 'manual' } }];
+const scnBase = { abstractionId: '{{objectId36}}', name: 'Будни 07:30', scheduleType: 'weekdays', scheduleWeekdays: 31, scheduleTime: '07:30', actions: scnAct };
+const without = (o, k) => { const c = { ...o }; delete c[k]; return c; };
+const sms = { phone: '{{smsPhone}}', message_id: '{{$uuid}}', template_id: '{{smsTemplateId}}', language: 'ru', code: '012345', expires_at: '2030-01-01T00:00:00Z' };
+const mail = { email: '{{notifyEmail}}', message_id: '{{$uuid}}', template_id: '{{emailTemplateId}}', language: 'ru', code: '012345', expires_at: '2030-01-01T00:00:00Z' };
+const sup = { subject: 'Не подключается термоголовка', category: '{{supportCategory}}', message: 'После сброса термоголовка не находится при добавлении устройства.' };
+const ADM = (jar) => ({ jar });
+
+const SPEC = [
+/* ------------------------------------------------------------------ 1.26 */
+{ id: '1.26', steps: [
+  { n: 1, m: 'POST', u: '{{mobBase}}/onStart', h: HMI, checks: [['status', 200], ['includes', 'authProviders', ['phone', 'email']]] },
+  { n: 2, m: 'POST', u: '{{mobBase}}/auth/send-code', h: HM, b: { phone: '{{phoneA}}' }, checks: [['status', 204], ['empty']] },
+  { n: 3, m: 'POST', u: '{{mobBase}}/auth/verify-code', h: HM, b: { phone: '{{phoneA}}', code: '{{otp}}' }, cap: { acc: 'accessToken', accRefresh: 'refreshToken' }, checks: [['status', 200], ['has', 'accessToken', 'refreshToken']] },
+  { n: 4, m: 'POST', u: '{{mobBase}}/auth/send-code', h: HM, b: { email: '{{email}}' }, checks: [['status', 204], ['empty']] },
+  { n: 5, m: 'POST', u: '{{mobBase}}/auth/verify-code', h: HM, b: { email: '{{email}}', code: '{{otp}}' }, checks: [['status', 200], ['has', 'accessToken', 'refreshToken']] },
+  { n: 6, m: 'POST', u: '{{mobBase}}/auth/send-code', h: HM, b: { phone: '89990000000' }, checks: [P(422, UC), ['errloc', 'body.phone']] },
+  { n: 7, m: 'POST', u: '{{mobBase}}/auth/send-code', h: HM, b: { email: 'user@' }, checks: [P(422, UC), ['errloc', 'body.email']] },
+  { n: 8, m: 'POST', u: '{{mobBase}}/auth/verify-code', h: HM, b: { phone: '{{phoneA}}', code: '000000' }, checks: [P(401, 'Unauthorized'), ['absent', 'accessToken']] },
+]},
+/* ------------------------------------------------------------------ 1.27 */
+{ id: '1.27', steps: [
+  ...LOGIN(),
+  { n: 1, m: 'POST', u: '{{mobBase}}/auth/refresh', h: HM, b: { refreshToken: '{{accRefresh}}' }, pre: (v) => { v.accOld = v.acc; },
+    cap: { acc: 'accessToken', accRefresh: 'refreshToken' },
+    checks: [['status', 200], ['has', 'accessToken', 'refreshToken'], ['fn', 'новый accessToken (не равен прежнему)', (j, r, v) => [j.accessToken && j.accessToken !== v.accOld, j.accessToken !== v.accOld ? 'новый' : 'тот же']]] },
+  { n: 2, m: 'POST', u: '{{mobBase}}/auth/logout', h: HMA, checks: [['status', 204], ['empty']] },
+  { n: 3, m: 'POST', u: '{{mobBase}}/onStart', h: HMI, checks: [['status', 200], ['has', 'authProviders', 'alternativeLanguage', 'unsignedPreRegistrationDocs', 'onboardingStory']] },
+  { n: 4, m: 'GET', u: '{{mobBase}}/documents/unsigned?category=pre-registration', h: HMI, checks: [['status', 200], ['isList', 'unsignedDocs']] },
+  ...LOGIN('acc', '{{phoneA}}', 'Новый вход перед негативными шагами (после выхода в шаге 2)'),
+  { n: 5, m: 'POST', u: '{{mobBase}}/auth/refresh', h: HM, b: { refreshToken: '{{acc}}' }, checks: [P(401, 'Unauthorized'), ['absent', 'accessToken']] },
+  { n: 6, m: 'POST', u: '{{mobBase}}/auth/refresh', h: HM, b: { refreshToken: '' }, checks: [P(422, UC), ['errloc', 'body.refreshToken']] },
+  { n: 7, m: 'POST', u: '{{mobBase}}/auth/logout', h: HM, checks: [P(401, 'Unauthorized')] },
+]},
+/* ------------------------------------------------------------------ 1.28 */
+{ id: '1.28', steps: [
+  ...LOGIN(),
+  { n: 1, m: 'GET', u: '{{mobBase}}/object-types', h: HMA, checks: [['status', 200], ['fn', 'у каждого типа id, kind («preset»/«custom»), name, levels (1–4)', (j) => {
+      const ok = Array.isArray(j) && j.length > 0 && j.every((x) => x.id && ['preset', 'custom'].includes(x.kind) && x.name && Array.isArray(x.levels) && x.levels.length >= 1 && x.levels.length <= 4);
+      return [ok, Array.isArray(j) ? `типов: ${j.length}` : 'не массив'];
+    }]] },
+  { n: 2, m: 'POST', u: '{{mobBase}}/profiles/active/objects', h: HMA, b: { name: 'Тестовый дом', timezone: 'Europe/Moscow' }, cap: { objectId: 'id' },
+    checks: [['status', 201], ['eq', 'typeKind', 'free'], ['eq', 'typeId', null], ['eq', 'timezone', 'Europe/Moscow'], ['eq', 'childSectionCount', 1], ['eq', 'shortcutCount', 0], ['has', 'id']] },
+  { n: 3, m: 'POST', u: '{{mobBase}}/profiles/active/objects', h: HMA, b: { name: 'Дача', clientTimezone: 'Asia/Yekaterinburg' }, cap: { objectId2: 'id' },
+    checks: [['status', 201], ['eq', 'timezone', 'Asia/Yekaterinburg']] },
+  { n: 4, m: 'GET', u: '{{mobBase}}/profiles/active/objects', h: HMA, checks: [['status', 200], ['fn', 'массив объектов, у каждого id, name, timezone', (j) => {
+      const l = listOf(j); return [l.length > 0 && l.every((x) => 'id' in x && 'name' in x && 'timezone' in x), `объектов: ${l.length}`]; }]] },
+  { n: 5, m: 'GET', u: '{{mobBase}}/objects/{{objectId}}', h: HMA, checks: [['status', 200], ['has', 'id', 'name', 'timezone']] },
+  { n: 6, m: 'PATCH', u: '{{mobBase}}/objects/{{objectId}}', h: HMA, b: { name: 'Тестовый дом (изм.)', timezone: 'Europe/Kaliningrad' },
+    checks: [['status', 200], ['eq', 'name', 'Тестовый дом (изм.)'], ['eq', 'timezone', 'Europe/Kaliningrad']] },
+  { n: 7, m: 'POST', u: '{{mobBase}}/objects/{{objectId}}/sections', h: HMA, b: { name: 'Гостиная' }, cap: { sectionA: 'id' },
+    checks: [['status', 201], ['eq', 'level', 1], ['eq', 'parentId', null], ['tail', 'path', ['Гостиная']]] },
+  { n: 8, m: 'POST', u: '{{mobBase}}/objects/{{objectId}}/sections', h: HMA, b: { name: 'Спальня' }, cap: { sectionB: 'id' }, checks: [['status', 201], ['eq', 'level', 1]] },
+  { n: 9, m: 'POST', u: '{{mobBase}}/objects/{{objectId}}/sections', h: HMA, b: { parentId: '{{sectionA}}', name: 'Зона отдыха', confirmFreeType: true }, cap: { sectionC: 'id' },
+    checks: [['status', 201], ['eq', 'level', 2], ['eq', 'parentId', '{{sectionA}}'], ['tail', 'path', ['Зона отдыха']]] },
+  { n: 10, m: 'GET', u: '{{mobBase}}/objects/{{objectId}}/sections', h: HMA, checks: [['status', 200], ['eq', 'parent.kind', 'object'], ['has', 'items', 'pagination']] },
+  { n: 11, m: 'GET', u: '{{mobBase}}/objects/{{objectId}}/tree?depth=2', h: HMA, checks: [['status', 200], ['find', 'children', 'kind', 'section']] },
+  { n: 12, m: 'PATCH', u: '{{mobBase}}/sections/{{sectionB}}', h: HMA, b: { name: 'Детская' },
+    checks: [['status', 200], ['eq', 'name', 'Детская'], ['tail', 'path', ['Детская']], ['contains', 'fullName', 'Детская']] },
+  { n: 13, m: 'POST', u: '{{mobBase}}/sections/{{sectionC}}/move', h: HMA, b: { newParentId: null }, checks: [['status', 200], ['eq', 'parentId', null], ['eq', 'level', 1]] },
+  { n: 14, m: 'GET', u: '{{mobBase}}/sections/{{sectionC}}', h: HMA, checks: [['status', 200], ['has', 'id', 'level', 'name']] },
+  { n: 15, m: 'GET', u: '{{mobBase}}/sections/{{sectionA}}/shortcuts', h: HMA,
+    checks: [['status', 200], ['eq', 'parent.kind', 'section'], ['eq', 'parent.id', '{{sectionA}}'], ['allEq', 'items', 'kind', 'deviceShortcut'], ['has', 'pagination']] },
+  { n: 16, calls: [
+    { m: 'POST', u: '{{mobBase}}/sections/{{sectionC}}/delete', h: HMA, b: { mode: 'detach_shortcuts' }, checks: [['status', 204], ['empty']] },
+    { m: 'GET', u: '{{mobBase}}/objects/{{objectId}}/sections', h: HMA, checks: [['notFind', 'items', 'id', '{{sectionC}}']] }] },
+  { n: 17, m: 'POST', u: '{{mobBase}}/profiles/active/objects', h: HMA, b: { timezone: 'Europe/Moscow' }, checks: [P(422, UC), ['errloc', 'body.name']] },
+  { n: 18, m: 'POST', u: '{{mobBase}}/profiles/active/objects', h: HMA, b: { name: 'Тестовый дом' }, checks: [P(422, UC)] },
+  { n: 19, m: 'POST', u: '{{mobBase}}/profiles/active/objects', h: HMA, b: { name: 'Тестовый дом', timezone: 'Europe/Atlantis' }, checks: [P(422, UC)] },
+  { n: 20, m: 'POST', u: '{{mobBase}}/objects/{{objectId}}/sections', h: HMA, b: { parentId: null }, checks: [P(422, UC), ['errloc', 'body.name']] },
+  { n: 21, m: 'POST', u: '{{mobBase}}/objects/{{objectId}}/delete', h: HMA, b: { mode: 'purge_shortcuts' }, checks: [P(422, UC)] },
+  { n: 22, m: 'GET', u: '{{mobBase}}/objects/{{objectId}}/tree?depth=5', h: HMA, checks: [P(422, UC), ['errmention', 'depth']] },
+  { n: 23, calls: [
+    { m: 'POST', u: '{{mobBase}}/objects/{{objectId}}/delete', h: HMA, b: { mode: 'purge_shortcuts', nameConfirm: 'Тестовый дом (изм.)' }, checks: [['status', 204]] },
+    { m: 'POST', u: '{{mobBase}}/objects/{{objectId2}}/delete', h: HMA, b: { mode: 'detach_shortcuts' }, checks: [['status', 204]] },
+    { m: 'GET', u: '{{mobBase}}/profiles/active/objects', h: HMA, checks: [['fn', 'объектов {objectId} и {objectId2} нет в списке', (j, r, v) => {
+        const ids = listOf(j).map((x) => x.id); const left = [v.objectId, v.objectId2].filter((x) => ids.includes(x));
+        return [left.length === 0, left.length ? 'остались: ' + left.join(', ') : 'нет обоих']; }]] }] },
+]},
+/* ------------------------------------------------------------------ 1.29 */
+{ id: '1.29', steps: [
+  ALOGIN('adm29'), ...LOGIN(), REGION('adm29'),
+  { n: 1, jar: 'adm29', m: 'POST', u: '{{admBase}}/documents', b: { regions: ['ru-ru'], category: 'registration', name: 'Тестовое соглашение', description: null },
+    cap: { documentId: 'id', versionId: 'draft.id' }, checks: [['status', 201], ['has', 'id'], ['eq', 'draft.status', 'draft'], ['has', 'draft.id']] },
+  { n: 2, jar: 'adm29', m: 'PUT', u: '{{admBase}}/documents/{{documentId}}/versions/{{versionId}}',
+    pre: (v) => { v.docTranslations = (v.langs || ['ru']).map((l) => ({ lang: l, title: 'Тестовое соглашение', changelog: null })); },
+    b: { revision: '1.0.0', significant: true, translations: '{{docTranslations}}' },
+    hint: '{{docTranslations}} — перевод на каждый основной язык региона (из подготовки «Основные языки региона»).',
+    checks: [['status', 200], ['eq', 'revision', '1.0.0'], ['eq', 'status', 'draft']] },
+  { n: 3, jar: 'adm29', each: 'langs', m: 'PUT', u: '{{admBase}}/documents/{{documentId}}/versions/{{versionId}}/files/{{$lang}}',
+    files: [{ field: 'file', filename: 'соглашение.pdf', gen: 'pdf' }],
+    hint: 'Запрос повторяется для каждого основного языка региона ({{$lang}}).',
+    checks: [['status', 201], ['fn', 'у загруженных переводов (этот и предыдущие языки) заполнены url и size', (j, r, v) => {
+      const t = (j.translations || []).filter((x) => (v.$done || v.langs || ['ru']).includes(x.lang));
+      const okL = t.filter((x) => x.url && x.size).map((x) => x.lang); return [t.length > 0 && okL.length === t.length, 'заполнены: ' + okL.join(', ')]; }]] },
+  { n: 4, jar: 'adm29', m: 'POST', u: '{{admBase}}/documents/{{documentId}}/versions/{{versionId}}/publish', b: { publishAt: null },
+    checks: [['status', 200], ['eq', 'status', 'published'], ['truthy', 'translations[lang=ru].hash']] },
+  { n: 5, m: 'GET', u: '{{mobBase}}/documents/unsigned?category=registration', h: HMAI,
+    cap: { hash: 'unsignedDocs[id={{documentId}}].documentContents[lang=ru].hash', hashBad: (j, r, v) => { const h = String(v.hash || ''); return h ? h.slice(0, -1) + (h.slice(-1) === '0' ? '1' : '0') : ''; } },
+    checks: [['status', 200], ['find', 'unsignedDocs', 'id', '{{documentId}}'], ['eq', 'unsignedDocs[id={{documentId}}].revision', '1.0.0']] },
+  { n: 11, m: 'POST', u: '{{mobBase}}/documents/accept', h: HMAI, b: { items: [{ documentId: '{{documentId}}', revision: '1.0.0', lang: 'ru', hash: '{{hashBad}}' }] },
+    hint: 'Выполняется до шага 6, пока документ не принят. {{hashBad}} — хеш из шага 5 с изменённым последним символом.',
+    checks: [P(409, 'Conflict'), ['eq', 'detail', 'Документы не приняты: не удалось подтвердить их содержимое. Обновите список документов и повторите.']] },
+  { n: 6, m: 'POST', u: '{{mobBase}}/documents/accept', h: HMAI, b: { items: [{ documentId: '{{documentId}}', revision: '1.0.0', lang: 'ru', hash: '{{hash}}' }] },
+    checks: [['status', 200], ['len', 'receipts', 1], ['has', 'receipts.0.documentId', 'receipts.0.acceptedAt', 'receipts.0.receipt']] },
+  { n: 7, m: 'GET', u: '{{mobBase}}/documents/history', h: HMAI, checks: [['status', 200], ['isList', 'documents']] },
+  { n: 8, m: 'GET', u: '{{mobBase}}/documents/unsigned?category=registration', h: HMAI, checks: [['status', 200], ['isList', 'unsignedDocs']] },
+  { n: 9, jar: 'adm29', m: 'POST', u: '{{admBase}}/documents', b: { regions: ['xx-xx'], category: 'registration', name: 'Тестовое соглашение', description: null }, checks: [P(422, UC)] },
+  { n: 10, m: 'GET', u: '{{mobBase}}/documents/unsigned?category=unknown', h: HMAI, checks: [P(422, UC), ['errmention', 'category']] },
+  { n: 12, jar: 'adm29', m: 'POST', u: '{{admBase}}/documents/{{documentId}}/archive', checks: [['status', 200]] },
+]},
+/* ------------------------------------------------------------------ 1.30 */
+{ id: '1.30', needs: ['iotBase', 'deviceHwA', 'deviceHwB'], steps: [
+  ...LOGIN(),
+  { n: 1, m: 'POST', u: '{{iotBase}}/provisioning', h: HI, b: { deviceId: '{{deviceHwA}}' }, cap: { deviceA: 'deviceId' }, checks: [['status', 200], ['has', 'deviceId']] },
+  { n: 2, m: 'POST', u: '{{iotBase}}/provisioning', h: HI, b: { deviceId: '{{deviceHwA}}' }, checks: [['status', 200], ['eq', 'deviceId', '{{deviceA}}']] },
+  { n: 3, m: 'GET', u: '{{iotBase}}/devices?id={{deviceA}}', h: HI, checks: [['status', 200], ['len', '', 1], ['eq', '0.id', '{{deviceA}}'], ['eq', '0.type', 24], ['eq', '0.paired', true]] },
+  { n: 4, m: 'DELETE', u: '{{iotBase}}/provisioning', h: HI, b: { deviceId: '{{deviceA}}' }, checks: [['status', 204], ['empty']] },
+  { n: 5, m: 'GET', u: '{{iotBase}}/devices/{{deviceA}}', h: HI, checks: [P(404, 'Not Found')] },
+  { n: 6, m: 'POST', u: '{{iotBase}}/provisioning', h: HI, b: { deviceId: '{{deviceHwA}}' }, cap: { deviceA: 'deviceId' }, checks: [['status', 200], ['has', 'deviceId']] },
+  { n: 'П', prep: true, title: 'Привязать устройство B (предусловие позиций 1.31, 1.32: {deviceB})', m: 'POST', u: '{{iotBase}}/provisioning', h: HI, b: { deviceId: '{{deviceHwB}}' }, cap: { deviceB: 'deviceId' }, checks: [['status', 200], ['has', 'deviceId']] },
+  { n: 8, m: 'POST', u: '{{iotBase}}/provisioning', h: HI, b: { deviceId: '12345' }, checks: [P(422, UC), ['errmention', 'deviceId']] },
+  { n: 9, m: 'POST', u: '{{iotBase}}/provisioning', h: HI, b: {}, checks: [P(422, UC), ['errmention', 'deviceId']] },
+  { n: 10, m: 'POST', u: '{{iotBase}}/provisioning', h: HI, b: { deviceId: 'ffffffffffffffffffffffffffffffff' }, checks: [P(422, UC)] },
+  { n: 11, m: 'DELETE', u: '{{iotBase}}/provisioning', h: HI, b: { deviceId: 'ffffffffffffffffffffffffffffffff' }, checks: [P(422, UC)] },
+]},
+/* ------------------------------------------------------------------ 1.31 */
+{ id: '1.31', needs: ['iotBase', 'deviceA', 'deviceB'], steps: [
+  ...LOGIN(),
+  { n: 1, m: 'GET', u: '{{iotBase}}/health', checks: [['status', 200], ['eq', 'status', 'ok'], ['eq', 'mqttConnected', true]] },
+  { n: 2, m: 'GET', u: '{{iotBase}}/devices', h: HI, checks: [['status', 200],
+    ['eq', '[id={{deviceA}}].type', 24], ['eq', '[id={{deviceA}}].paired', true], ['eq', '[id={{deviceA}}].online', true],
+    ['eq', '[id={{deviceB}}].type', 24], ['eq', '[id={{deviceB}}].paired', true], ['eq', '[id={{deviceB}}].online', true]] },
+  { n: 3, m: 'GET', u: '{{iotBase}}/devices?type=24', h: HI, checks: [['status', 200], ['allEq', '', 'type', 24], ['find', '', 'id', '{{deviceA}}'], ['find', '', 'id', '{{deviceB}}']] },
+  { n: 4, m: 'GET', u: '{{iotBase}}/devices/{{deviceA}}', h: HI, checks: [['status', 200], ['eq', 'id', '{{deviceA}}'], ['has', 'mode', 'targetTemperature', 'measuredTemperature', 'online']] },
+  { n: 5, m: 'PUT', u: '{{iotBase}}/virtual-device', h: HI, b: { leaderId: '{{deviceA}}', followerIds: ['{{deviceB}}'] }, cap: { virtualId: 'id' },
+    checks: [['status', 200], ['has', 'id'], ['eq', 'leader.id', '{{deviceA}}'], ['find', 'followers', 'id', '{{deviceB}}']] },
+  { n: 6, m: 'POST', u: '{{iotBase}}/command/{{virtualId}}', h: HI, b: { mode: 'manual' },
+    checks: [['status', 202], ['eq', 'status', 'accepted'], ['eq', 'deviceId', '{{virtualId}}'], ['eq', 'members[deviceId={{deviceA}}].status', 'accepted'], ['eq', 'members[deviceId={{deviceB}}].status', 'accepted']] },
+  { n: 7, retry: 3, m: 'GET', u: '{{iotBase}}/devices/{{virtualId}}', h: HI, checks: [['status', 200], ['eq', 'virtual', true], ['eq', 'mode', 1]] },
+  { n: 8, manualOnly: true, where: 'сверка в приложении Hommyn', ask: 'Проверьте в приложении Hommyn на отдельном телефоне и отметьте результат:' },
+  { n: 9, manualOnly: true, where: 'сверка в приложении Hommyn', ask: 'Проверьте в приложении Hommyn на отдельном телефоне и отметьте результат:' },
+  { n: 10, m: 'POST', u: '{{iotBase}}/command/{{virtualId}}', h: HI, b: { mode: 'off' },
+    checks: [['status', 202], ['eq', 'status', 'accepted'], ['find', 'members', 'deviceId', '{{deviceA}}'], ['find', 'members', 'deviceId', '{{deviceB}}']] },
+  { n: 11, retry: 3, m: 'GET', u: '{{iotBase}}/devices/{{virtualId}}', h: HI, checks: [['status', 200], ['eq', 'mode', 0]] },
+  { n: 12, manualOnly: true, where: 'сверка в приложении Hommyn', ask: 'Проверьте в приложении Hommyn на отдельном телефоне и отметьте результат:' },
+  { n: 13, m: 'POST', u: '{{iotBase}}/command/{{virtualId}}', h: HI, b: { temperature: 35 }, checks: [P(422, UC)] },
+  { n: 14, m: 'POST', u: '{{iotBase}}/command/{{virtualId}}', h: HI, b: { mode: 'manual', temperature: 22 }, checks: [P(422, UC)] },
+  { n: 15, m: 'POST', u: '{{iotBase}}/command/{{virtualId}}', h: HI, b: { temperature: 22 }, checks: [P(409, 'Conflict')] },
+  { n: 16, m: 'POST', u: '{{iotBase}}/command/{{deviceA}}', h: HI, b: { mode: 'manual' }, checks: [P(409, 'Conflict'), ['eq', 'virtualDeviceId', '{{virtualId}}']] },
+  { n: 17, m: 'POST', u: '{{iotBase}}/command/00000000-0000-0000-0000-000000000000', h: HI, b: { mode: 'manual' }, checks: [P(404, 'Not Found')] },
+  { n: 18, m: 'GET', u: '{{iotBase}}/devices/123', h: HI, checks: [P(422, UC)] },
+]},
+/* ------------------------------------------------------------------ 1.32 */
+{ id: '1.32', needs: ['iotBase', 'deviceA', 'deviceB'], steps: [
+  ...LOGIN(),
+  { n: 1, m: 'PUT', u: '{{iotBase}}/virtual-device', h: HI, b: { leaderId: '{{deviceA}}', followerIds: [] }, cap: { virtualId: 'id' },
+    checks: [['status', 200], ['has', 'id'], ['eq', 'leader.id', '{{deviceA}}'], ['eq', 'followers', []]] },
+  { n: 2, m: 'POST', u: '{{iotBase}}/virtual-devices/{{virtualId}}/devices', h: HI, b: { deviceId: '{{deviceB}}' }, checks: [['status', 201], ['find', 'followers', 'id', '{{deviceB}}']] },
+  { n: 3, m: 'GET', u: '{{iotBase}}/virtual-devices', h: HI, checks: [['status', 200], ['len', '', 1], ['eq', '0.id', '{{virtualId}}'], ['eq', '0.leader.id', '{{deviceA}}'], ['find', '0.followers', 'id', '{{deviceB}}']] },
+  { n: 4, m: 'POST', u: '{{iotBase}}/command/{{virtualId}}', h: HI, b: { mode: 'manual' },
+    checks: [['status', 202], ['eq', 'members[deviceId={{deviceA}}].status', 'accepted'], ['eq', 'members[deviceId={{deviceB}}].status', 'accepted']] },
+  { n: 5, retry: 3, m: 'GET', u: '{{iotBase}}/virtual-devices', h: HI, checks: [['status', 200], ['eq', '0.leader.mode', 1], ['eq', '0.followers[id={{deviceB}}].mode', 1],
+    ['fn', 'targetTemperature ведомого B = leader.targetTemperature', (j, r, v) => {
+      const d = Array.isArray(j) ? j[0] || {} : {}; const f = (d.followers || []).find((x) => x.id === v.deviceB) || {};
+      return [f.targetTemperature !== undefined && f.targetTemperature === (d.leader || {}).targetTemperature, `B: ${f.targetTemperature}, ведущее: ${(d.leader || {}).targetTemperature}`]; }]] },
+  { n: 6, manualOnly: true, where: 'сверка в приложении Hommyn', ask: 'Проверьте в приложении Hommyn на отдельном телефоне и отметьте результат:' },
+  { n: 7, m: 'PATCH', u: '{{iotBase}}/virtual-devices/{{virtualId}}/leader', h: HI, b: { leaderId: '{{deviceB}}' }, checks: [['status', 200], ['eq', 'leader.id', '{{deviceB}}'], ['find', 'followers', 'id', '{{deviceA}}']] },
+  { n: 8, m: 'PATCH', u: '{{iotBase}}/virtual-devices/{{virtualId}}/reference-sensor', h: HI, b: { deviceId: '{{deviceB}}' }, checks: [['status', 200], ['eq', 'referenceSensorId', '{{deviceB}}']] },
+  { n: 9, m: 'DELETE', u: '{{iotBase}}/virtual-devices/{{virtualId}}/devices/{{deviceA}}', h: HI, checks: [['status', 200], ['eq', 'followers', []], ['eq', 'leader.id', '{{deviceB}}']] },
+  { n: 10, m: 'POST', u: '{{iotBase}}/command/{{deviceB}}', h: HI, b: { mode: 'off' }, checks: [P(409, 'Conflict'), ['eq', 'virtualDeviceId', '{{virtualId}}']] },
+  { n: 11, m: 'PATCH', u: '{{iotBase}}/virtual-devices/{{virtualId}}/leader', h: HI, b: { leaderId: '{{deviceB}}' }, checks: [P(409, 'Conflict')] },
+  { n: 12, m: 'POST', u: '{{iotBase}}/virtual-devices/{{virtualId}}/devices', h: HI, b: { deviceId: '{{deviceB}}' }, checks: [P(409, 'Conflict')] },
+  { n: 13, m: 'DELETE', u: '{{iotBase}}/virtual-devices/{{virtualId}}/devices/{{deviceB}}', h: HI, checks: [P(409, 'Conflict')] },
+  { n: 14, m: 'PUT', u: '{{iotBase}}/virtual-device', h: HI, b: { leaderId: '{{deviceB}}', followerIds: ['{{deviceB}}'] }, checks: [P(422, UC)] },
+  { n: 15, m: 'PATCH', u: '{{iotBase}}/virtual-devices/{{virtualId}}/leader', h: HI, b: { leaderId: 'abc' }, checks: [P(422, UC)] },
+  { n: 16, m: 'DELETE', u: '{{iotBase}}/virtual-devices/{{virtualId}}', h: HI, checks: [['status', 204], ['empty']] },
+  { n: 17, calls: [
+    { m: 'GET', u: '{{iotBase}}/virtual-devices', h: HI, checks: [['status', 200], ['eq', '', []]] },
+    { m: 'GET', u: '{{iotBase}}/devices', h: HI, checks: [['find', '', 'id', '{{deviceA}}'], ['find', '', 'id', '{{deviceB}}']] }] },
+]},
+/* ------------------------------------------------------------------ 1.33 */
+{ id: '1.33', steps: [
+  ...LOGIN(),
+  { n: 1, m: 'GET', u: '{{mobBase}}/devices/{{fwDevice}}/firmware/check?currentVersion=1.0.0', h: HMA, checks: [['status', 200], ['eq', 'updateAvailable', true], ['eq', 'latestVersion', '1.2.0']] },
+  { n: 2, m: 'GET', u: '{{mobBase}}/devices/{{fwDevice}}/firmware/check?currentVersion=1.2.0', h: HMA, checks: [['status', 200], ['eq', 'updateAvailable', false], ['eq', 'latestVersion', null]] },
+  { n: 3, m: 'GET', u: '{{mobBase}}/devices/{{fwDevice}}/firmware/updates?currentVersion=1.0.0', h: HMA,
+    cap: { size: 'updates[version=1.2.0].file.sizeBytes', sha256: 'updates[version=1.2.0].file.sha256', downloadPath: 'updates[version=1.2.0].file.downloadPath', sha256v11: 'updates[version=1.1.0].file.sha256' },
+    checks: [['status', 200], ['seq', 'updates', 'version', ['1.2.0', '1.1.0']], ['fn', 'у каждой releasedAt, releaseNotes и file: name, sizeBytes, sha256, downloadPath', (j) => {
+      const u = j.updates || []; const ok = u.length > 0 && u.every((x) => 'releasedAt' in x && 'releaseNotes' in x && x.file && ['name', 'sizeBytes', 'sha256', 'downloadPath'].every((k) => k in x.file));
+      return [ok, ok ? 'все поля есть' : 'не у всех']; }]] },
+  { n: 4, m: 'GET', u: '{{mobBase}}/devices/{{fwDevice}}/firmware/updates?currentVersion=1.2.0', h: HMA, checks: [['status', 200], ['eq', 'updates', []]] },
+  { n: 5, m: 'GET', u: '{{downloadUrl}}', h: HMA,
+    pre: (v) => { const dp = String(v.downloadPath || ''); v.downloadUrl = /^https?:/.test(dp) ? dp : dp.startsWith('/api') ? v.mobBase.replace(/\/api\/?$/, '') + dp : v.mobBase + dp; },
+    hint: '{{downloadUrl}} — downloadPath версии 1.2.0 из шага 3.',
+    checks: [['status', 200], ['header', 'content-type', 'application/octet-stream'], ['header', 'content-disposition', 'filename="firmware-1.2.0.bin"'],
+      ['fn', 'размер файла = {size}', (j, r, v) => [r.size === Number(v.size), `${r.size} байт (заявлено ${v.size})`]],
+      ['fn', 'SHA-256 файла = {sha256}', (j, r, v) => [r.sha256 === v.sha256, r.sha256]]] },
+  { n: 6, m: 'GET', u: '{{mobBase}}/devices/{{fwDevice}}/firmware/updates/1.1.0/file', h: HMA,
+    checks: [['status', 200], ['header', 'content-disposition', 'filename="firmware-1.1.0.bin"'],
+      ['fn', 'SHA-256 = sha256 версии 1.1.0 и ≠ {sha256}', (j, r, v) => [r.sha256 === v.sha256v11 && r.sha256 !== v.sha256, r.sha256]]] },
+  { n: 7, m: 'GET', u: '{{mobBase}}/devices/{{fwDevice}}/firmware/check?currentVersion=1.0', h: HMA, checks: [P(422, UC), ['errmention', 'currentVersion']] },
+  { n: 8, m: 'GET', u: '{{mobBase}}/devices/{{fwDevice}}/firmware/check', h: HMA, checks: [P(422, UC), ['errmention', 'currentVersion']] },
+  { n: 9, m: 'GET', u: '{{mobBase}}/devices/{{fwDevice}}/firmware/updates/9.9.9/file', h: HMA, checks: [P(404, 'Not Found')] },
+  { n: 10, m: 'GET', u: '{{mobBase}}/devices/123/firmware/updates', h: HMA, checks: [P(422, UC), ['errmention', 'deviceId']] },
+]},
+/* ------------------------------------------------------------------ 1.34 */
+{ id: '1.34', steps: [
+  ...LOGIN('acc', '{{phoneA}}', 'Вход владельца'), ...LOGIN('accB', '{{phoneB}}', 'Вход получателя'),
+  { n: 1, m: 'POST', u: '{{mobBase}}/profiles/active/objects', h: HMA, b: { name: 'Дом для доступа', timezone: 'Europe/Moscow' }, cap: { objectId34: 'id' }, checks: [['status', 201], ['has', 'id']] },
+  { n: 2, m: 'POST', u: '{{mobBase}}/shares/invites', h: HMA, pre: (v) => { v.until = tomorrow(); },
+    b: { abstractionId: '{{objectId34}}', abstractionType: 'object', accessLevel: 'lole', phone: '{{phoneB}}', availableUntil: '{{until}}' },
+    hint: '{{until}} — дата и время через сутки (ISO 8601 UTC), считается при отправке.',
+    checks: [['status', 201], ['header', 'location', '/'], ['eq', 'inviteeUserId', null], ['eq', 'canScenarios', false], ['eq', 'canShare', false], ['eq', 'isOneTimeLink', true], ['eq', 'maxUses', 1], ['has', 'accessUrl', 'key']] },
+  { n: 3, m: 'GET', u: '{{mobBase}}/shares/invites/sent', h: HMA, checks: [['status', 200], ['find', 'items', 'id', '{{stubSentInvite}}'], ['has', 'pagination']] },
+  { n: 4, m: 'PATCH', u: '{{mobBase}}/shares/invites/{{stubSentInvite}}', h: HMA, b: { accessLevel: 'mile', canScenarios: true },
+    checks: [['status', 200], ['eq', 'accessLevel', 'mile'], ['eq', 'canScenarios', true], ['eq', 'canShare', false]] },
+  { n: 5, m: 'GET', u: '{{mobBase}}/shares/invites/received', h: HMB, checks: [['status', 200], ['find', 'items', 'id', '{{stubRecvInvite}}']] },
+  { n: 6, m: 'POST', u: '{{mobBase}}/shares/invites/{{stubRecvInvite}}/respond', h: HMB, b: { action: 'accept' },
+    checks: [['status', 201], ['header', 'location', '/'], ['eq', 'accessLevel', 'hile'], ['eq', 'canScenarios', true], ['eq', 'inviteId', '{{stubRecvInvite}}']] },
+  { n: 7, m: 'GET', u: '{{mobBase}}/shares/accesses', h: HMB, checks: [['status', 200], ['find', 'items', 'id', '{{stubAccess}}']] },
+  { n: 8, m: 'GET', u: '{{mobBase}}/shares/accesses?abstractionId={{objectId34}}', h: HMA, checks: [['status', 200], ['has', 'items', 'pagination']] },
+  { n: 9, m: 'GET', u: '{{mobBase}}/shares/accesses/{{stubAccess}}', h: HMA, checks: [['status', 200], ['eq', 'id', '{{stubAccess}}'], ['has', 'creatorId', 'recipientId'], ['eq', 'validUntil', null]] },
+  { n: 10, m: 'PATCH', u: '{{mobBase}}/shares/accesses/{{stubAccess}}', h: HMA, b: { accessLevel: 'hile', canShare: true, validUntil: '{{until}}' },
+    checks: [['status', 200], ['eq', 'accessLevel', 'hile'], ['eq', 'canShare', true],
+      ['fn', 'validUntil — переданная дата', (j, r, v) => [j.validUntil && Date.parse(j.validUntil) === Date.parse(v.until), JSON.stringify(j.validUntil)]]] },
+  { n: 11, m: 'POST', u: '{{mobBase}}/shares/accesses/{{stubAccess}}/respond', h: HMA, b: { action: 'revoke' }, checks: [['status', 204], ['empty']] },
+  { n: 12, m: 'POST', u: '{{mobBase}}/shares/invites', h: HMA, b: { abstractionId: '{{objectId34}}', abstractionType: 'object', accessLevel: 'lole', availableUntil: '{{until}}' },
+    checks: [['status', 201], ['eq', 'phone', null], ['eq', 'email', null]] },
+  { n: 13, m: 'POST', u: '{{mobBase}}/shares/invites/{{stubRecvInvite}}/respond', h: HMB, b: { action: 'accept', key: '{{stubRecvKey}}' },
+    checks: [['status', 201], ['eq', 'accessLevel', 'hile'], ['eq', 'inviteId', '{{stubRecvInvite}}']] },
+  { n: 14, m: 'POST', u: '{{mobBase}}/shares/accesses/{{stubAccess}}/respond', h: HMB, b: { action: 'reject' }, checks: [['status', 204], ['empty']] },
+  { n: 15, m: 'POST', u: '{{mobBase}}/shares/invites/{{stubRecvInvite}}/respond', h: HMB, b: { action: 'reject' }, checks: [['status', 204], ['empty']] },
+  { n: 16, m: 'DELETE', u: '{{mobBase}}/shares/invites/{{stubSentInvite}}', h: HMA, checks: [['status', 204], ['empty']] },
+  { n: 17, m: 'POST', u: '{{mobBase}}/shares/invites', h: HMA, b: { abstractionId: '{{objectId34}}', abstractionType: 'object', accessLevel: 'lole', availableUntil: '2020-01-01T00:00:00Z' }, checks: [P(422, UC)] },
+  { n: 18, m: 'POST', u: '{{mobBase}}/shares/invites', h: HMA,
+    b: { abstractionId: '{{objectId34}}', abstractionType: 'object', accessLevel: 'lole', availableUntil: '{{until}}', accessValidFrom: '2030-02-01T00:00:00Z', accessValidUntil: '2030-01-01T00:00:00Z' }, checks: [P(422, UC)] },
+  { n: 19, m: 'POST', u: '{{mobBase}}/shares/invites', h: HMA, b: { abstractionId: '{{objectId34}}', abstractionType: 'object', accessLevel: 'admin', availableUntil: '{{until}}' },
+    checks: [P(422, UC), ['errloc', 'body.accessLevel']] },
+  { n: 20, m: 'GET', u: '{{mobBase}}/shares/invites/11111111-1111-4111-8111-111111111111', h: HMA, checks: [P(404, 'Not Found')] },
+  { n: 21, m: 'POST', u: '{{mobBase}}/objects/{{objectId34}}/delete', h: HMA, b: { mode: 'detach_shortcuts' }, checks: [['status', 204], ['empty']] },
+]},
+/* ------------------------------------------------------------------ 1.35 */
+{ id: '1.35', needs: ['notifyBase', 'fcmToken', 'smsPhone', 'notifyEmail', 'smsTemplateId', 'emailTemplateId'], steps: [
+  { n: 1, m: 'POST', u: '{{notifyBase}}/api/push', b: { token: '{{fcmToken}}', title: 'Проверка push', body: 'Тестовое уведомление ПМИ' },
+    checks: [['status', 202], ['has', 'message_id', 'topic', 'partition', 'offset'], ['manual', 'На телефоне тестировщика получено уведомление «Проверка push»']] },
+  { n: 2, m: 'POST', u: '{{notifyBase}}/api/push', b: { token: '{{fcmToken}}', title: 'Проверка данных', body: 'Уведомление с данными', data: { source: 'pmi' } },
+    checks: [['status', 202], ['has', 'message_id', 'topic', 'partition', 'offset'], ['manual', 'На телефоне тестировщика получено уведомление «Проверка данных»']] },
+  { n: 3, m: 'POST', u: '{{notifyBase}}/api/sms', b: sms, checks: [['status', 202], ['has', 'message_id', 'topic', 'partition', 'offset'], ['manual', 'На телефон представителя Заказчика пришло SMS на русском языке с кодом 012345']] },
+  { n: 4, m: 'POST', u: '{{notifyBase}}/api/email', b: mail, checks: [['status', 202], ['has', 'message_id', 'topic', 'partition', 'offset'], ['manual', 'На e-mail для проверки доставки пришло письмо на русском языке с кодом 012345']] },
+  { n: 5, m: 'POST', u: '{{notifyBase}}/api/email', b: { ...mail, language: '{{secondLang}}' }, checks: [['status', 202], ['has', 'message_id', 'topic', 'partition', 'offset'], ['manual', 'Пришло письмо с кодом 012345 на выбранном языке']] },
+]},
+/* ------------------------------------------------------------------ 1.36 */
+{ id: '1.36', steps: [
+  ...LOGIN(),
+  { n: 1, m: 'POST', u: '{{mobBase}}/profiles/active/objects', h: HMA, b: { name: 'Дом для сценариев', timezone: 'Europe/Moscow' }, cap: { objectId36: 'id' },
+    pre: (v) => { v.userId = jwtSub(v.acc); v.widgetId = uuid(); }, checks: [['status', 201], ['has', 'id']] },
+  { n: 2, m: 'POST', u: '{{mobBase}}/scenarios', h: HMA, b: scnBase, cap: { scenarioId: 'id' },
+    checks: [['status', 201], ['header', 'location', '/'], ['eq', 'scheduleType', 'weekdays'], ['eq', 'scheduleWeekdays', 31], ['eq', 'scheduleDates', null], ['eq', 'enabled', true]] },
+  { n: 3, m: 'POST', u: '{{mobBase}}/scenarios', h: HMA, pre: (v) => { const d = new Date(Date.now() + 5 * 60000); v.testDate = localDate(d); v.in5 = d.toTimeString().slice(0, 5); },
+    b: { abstractionId: '{{objectId36}}', name: 'Разовый запуск', scheduleType: 'dates', scheduleDates: ['{{testDate}}'], scheduleTime: '{{in5}}', actions: scnAct },
+    hint: '{{testDate}} — дата испытаний, {{in5}} — время через 5 минут; считаются при отправке.', cap: { scenarioId2: 'id' },
+    checks: [['status', 201], ['eq', 'scheduleType', 'dates'], ['eq', 'scheduleWeekdays', null]] },
+  { n: 4, m: 'GET', u: '{{mobBase}}/scenarios?abstractionId={{stubScnObject}}', h: HMA,
+    checks: [['status', 200], ['find', 'items', 'id', '{{stubScn1}}'], ['find', 'items', 'id', '{{stubScn2}}'], ['sorted', 'items', 'createdAt'], ['has', 'pagination']] },
+  { n: 5, m: 'GET', u: '{{mobBase}}/scenarios/{{stubScn1}}', h: HMA, checks: [['status', 200], ['eq', 'scheduleTime', '07:30'], ['len', 'actions', 2]] },
+  { n: 6, m: 'PATCH', u: '{{mobBase}}/scenarios/{{stubScn1}}', h: HMA, b: { scheduleWeekdays: 96, scheduleTime: '10:00' }, checks: [['status', 200], ['eq', 'scheduleWeekdays', 96], ['eq', 'scheduleTime', '10:00']] },
+  { n: 7, m: 'PATCH', u: '{{mobBase}}/scenarios/{{stubScn1}}', h: HMA, b: { scheduleType: 'dates', scheduleDates: ['2030-01-01'], scheduleWeekdays: null },
+    checks: [['status', 200], ['eq', 'scheduleType', 'dates'], ['eq', 'scheduleDates', ['2030-01-01']], ['eq', 'scheduleWeekdays', null]] },
+  { n: 8, m: 'PATCH', u: '{{mobBase}}/scenarios/{{stubScn1}}', h: HMA, b: { enabled: false }, checks: [['status', 200], ['eq', 'enabled', false]] },
+  { n: 9, m: 'POST', u: '{{mobBase}}/commands', h: HMA, pre: (v) => { v.requestId = uuid(); if (!v.userId) v.userId = jwtSub(v.acc); if (!v.widgetId) v.widgetId = uuid(); },
+    b: { requestId: '{{requestId}}', initiator: { type: 'user', userId: '{{userId}}', serviceId: '{{widgetId}}' }, commands: scnAct },
+    hint: '{{requestId}} — новый UUID; {{userId}} — субъект accessToken; {{widgetId}} — UUID виджета.', cap: { cmdResponse: '$json' },
+    checks: [['status', 202], ['eq', 'requestId', '{{requestId}}'], ['eq', 'status', 'accepted']] },
+  { n: 10, m: 'POST', u: '{{mobBase}}/commands', h: HMA, b: { requestId: '{{requestId}}', initiator: { type: 'user', userId: '{{userId}}', serviceId: '{{widgetId}}' }, commands: scnAct },
+    checks: [['status', 202], ['fn', 'тело совпадает с ответом шага 9', (j, r, v) => { const s = JSON.stringify(j) === JSON.stringify(v.cmdResponse); return [s, s ? 'совпадает' : JSON.stringify(j)]; }]] },
+  { n: 11, m: 'DELETE', u: '{{mobBase}}/scenarios/{{stubScn1}}', h: HMA, checks: [['status', 204], ['empty']] },
+  { n: 12, m: 'POST', u: '{{mobBase}}/scenarios', h: HMA, b: without(scnBase, 'scheduleWeekdays'), checks: [P(422, UC)] },
+  { n: 13, m: 'POST', u: '{{mobBase}}/scenarios', h: HMA, b: { ...scnBase, scheduleDates: ['2030-01-01'] }, checks: [P(422, UC)] },
+  { n: 14, m: 'POST', u: '{{mobBase}}/scenarios', h: HMA, b: { ...scnBase, scheduleTime: '25:00' }, checks: [P(422, UC), ['errloc', 'body.scheduleTime']] },
+  { n: 15, m: 'POST', u: '{{mobBase}}/scenarios', h: HMA, b: { ...scnBase, actions: [] }, checks: [P(422, UC), ['errloc', 'body.actions']] },
+  { n: 16, m: 'POST', u: '{{mobBase}}/commands', h: HMA, b: { requestId: '{{$uuid}}', initiator: { type: 'scenario', scenarioId: '{{scenarioId2}}' }, commands: scnAct }, checks: [P(403, 'Forbidden')] },
+  { n: 17, m: 'POST', u: '{{mobBase}}/commands', h: HMA, b: { requestId: '{{$uuid}}', initiator: { type: 'user', userId: '{{userId}}' }, commands: scnAct }, checks: [P(422, UC)] },
+  { n: 18, m: 'POST', u: '{{mobBase}}/objects/{{objectId36}}/delete', h: HMA, b: { mode: 'detach_shortcuts' }, checks: [['status', 204], ['empty']] },
+]},
+/* ------------------------------------------------------------------ 1.37 */
+{ id: '1.37', steps: [
+  ...LOGIN(),
+  { n: 1, m: 'POST', u: '{{mobBase}}/support', h: HMA, b: sup, checks: [['status', 200], ['eq', 'success', true]] },
+  { n: 2, m: 'POST', u: '{{mobBase}}/support', h: HMA, b: { ...sup, subject: '   ' }, checks: [P(422, UC), ['errloc', 'body.subject']] },
+  { n: 3, m: 'POST', u: '{{mobBase}}/support', h: HMA, b: without(sup, 'message'), checks: [P(422, UC), ['errloc', 'body.message']] },
+  { n: 4, m: 'POST', u: '{{mobBase}}/support', h: HMA + '\nContent-Type: text/plain', text: 'Не подключается термоголовка', checks: [P(415, 'Unsupported Media Type')] },
+  { n: 5, m: 'POST', u: '{{mobBase}}/support', h: HM, b: sup, checks: [P(401, 'Unauthorized')] },
+]},
+/* ------------------------------------------------------------------ 1.38 */
+{ id: '1.38', manual: true, steps: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ n, manualOnly: true })) },
+/* ------------------------------------------------------------------ 1.39 */
+{ id: '1.39', steps: [
+  { n: 1, jar: 'a39', m: 'POST', u: '{{admBase}}/auth/login', b: { email: '{{adminEmail}}', password: '{{adminPass}}' },
+    checks: [['status', 200], ['has', 'id', 'email', 'role'], ['oneOf', 'role', ['root', 'admin']], ['cookie', '__Host-sid']] },
+  { n: 2, jar: 'a39', m: 'GET', u: '{{admBase}}/auth/me', checks: [['status', 200], ['eq', 'email', '{{adminEmail}}']] },
+  { n: 3, jar: 'a39', m: 'GET', u: '{{admBase}}/auth/sessions', checks: [['status', 200], ['find', 'sessions', 'current', true]] },
+  { n: 4, confirm: 'Шаг 4 меняет пароль администратора {{adminEmail}} на стенде и завершает все его сессии (у коллег в админке тоже). Исходный пароль вернётся шагом «Возврат пароля» после шага 7. Продолжить?',
+    calls: [
+      { jar: 'a39', m: 'POST', u: '{{admBase}}/auth/change-password', b: { currentPassword: '{{adminPass}}', newPassword: '{{adminPass2}}' }, checks: [['status', 204], ['cookie', '__Host-sid']] },
+      { jar: 'probe39', m: 'POST', u: '{{admBase}}/auth/login', b: { email: '{{adminEmail}}', password: '{{adminPass2}}' }, label: 'Проверка: вход с новым паролем', checks: [['status', 200]] },
+      { jar: 'probe39', m: 'POST', u: '{{admBase}}/auth/logout', label: 'Закрыть проверочную сессию', checks: [] }] },
+  { n: 5, jar: 'a39', m: 'POST', u: '{{admBase}}/auth/logout', checks: [['status', 204], ['empty']] },
+  { n: 6, jar: 'a39', m: 'GET', u: '{{admBase}}/auth/me', checks: [P(401, 'Unauthorized')] },
+  { n: 7, jar: 'x39', m: 'POST', u: '{{admBase}}/auth/login', b: { email: '{{adminEmail}}', password: 'wrong-password' }, checks: [P(401, 'Unauthorized')] },
+  { n: 'П', prep: true, title: 'Возврат исходного пароля (ПМИ, шаг 4: после шага 7)', calls: [
+    { jar: 'r39', m: 'POST', u: '{{admBase}}/auth/login', b: { email: '{{adminEmail}}', password: '{{adminPass2}}' }, label: 'Вход с новым паролем', checks: [['status', 200]] },
+    { jar: 'r39', m: 'POST', u: '{{admBase}}/auth/change-password', b: { currentPassword: '{{adminPass2}}', newPassword: '{{adminPass}}' }, label: 'Вернуть исходный пароль', checks: [['status', 204]] },
+    { jar: 'r39', m: 'POST', u: '{{admBase}}/auth/logout', label: 'Выйти', checks: [] }] },
+  { n: 'П', prep: true, title: 'Вход заново, как в шаге 1 (перед шагами 8–9)', jar: 'b39', m: 'POST', u: '{{admBase}}/auth/login', b: { email: '{{adminEmail}}', password: '{{adminPass}}' }, checks: [['status', 200]] },
+  { n: 8, jar: 'b39', m: 'POST', u: '{{admBase}}/auth/change-password', b: { currentPassword: 'wrong-password', newPassword: '{{adminPass2}}' }, checks: [P(403, 'Forbidden')] },
+  { n: 9, jar: 'b39', m: 'POST', u: '{{admBase}}/auth/change-password', b: { currentPassword: '{{adminPass}}', newPassword: '{{adminPass}}' }, checks: [P(422, UC)] },
+]},
+/* ------------------------------------------------------------------ 1.40 */
+{ id: '1.40', steps: [
+  ALOGIN('adm40'), ...LOGIN(), REGION('adm40'),
+  { n: 1, jar: 'adm40', m: 'GET', u: '{{admBase}}/collections', cap: { collectionId: 'collections[type=widgets].id' },
+    checks: [['status', 200], ['find', 'collections', 'type', 'widgets'], ['find', 'collections', 'type', 'onboarding'], ['find', 'collections', 'type', 'faq']] },
+  { n: 2, jar: 'adm40', m: 'POST', u: '{{admBase}}/collections/{{collectionId}}/stories', b: { name: 'Тестовая история', regions: ['ru-ru'] }, cap: { storyId: 'id' },
+    checks: [['status', 201], ['eq', 'status', 'draft'], ['eq', 'slidesCount', 0]] },
+  { n: 3, jar: 'adm40', m: 'POST', u: '{{admBase}}/stories/{{storyId}}/media', fields: { purpose: 'slide' }, files: [{ field: 'file', filename: 'slide.png', gen: 'png', w: 720, h: 1280 }],
+    cap: { slideMediaId: 'id' }, checks: [['status', 201], ['has', 'id', 'url']] },
+  { n: 4, jar: 'adm40', m: 'POST', u: '{{admBase}}/stories/{{storyId}}/media', fields: { purpose: 'storyPreview' }, files: [{ field: 'file', filename: 'preview.png', gen: 'png', w: 512, h: 512 }],
+    cap: { previewMediaId: 'id' }, checks: [['status', 201], ['has', 'id']] },
+  { n: 5, jar: 'adm40', m: 'POST', u: '{{admBase}}/stories/{{storyId}}/slides',
+    pre: (v) => { v.slideTranslations = (v.langs || ['ru']).map((l) => ({ lang: l, body: { mediaId: v.slideMediaId, buttonLabels: { primary: null, secondary: null } } })); },
+    b: { storyType: 'widgets', type: 'image', sortOrder: null, buttons: { primary: null, secondary: null }, translations: '{{slideTranslations}}' },
+    hint: '{{slideTranslations}} — элемент на каждый основной язык региона с mediaId картинки слайда.',
+    checks: [['status', 201], ['eq', 'sortOrder', 1], ['truthy', 'translations[lang=ru].body.image.url']] },
+  { n: 6, jar: 'adm40', m: 'PATCH', u: '{{admBase}}/stories/{{storyId}}', b: { storyType: 'widgets', name: 'Тестовая история (изм.)', previewMediaId: '{{previewMediaId}}', slideDurationSec: 7 },
+    checks: [['status', 200], ['eq', 'name', 'Тестовая история (изм.)'], ['eq', 'slideDurationSec', 7], ['truthy', 'preview'], ['eq', 'slidesCount', 1]] },
+  { n: 7, jar: 'adm40', m: 'GET', u: '{{admBase}}/stories/{{storyId}}/publish-check', checks: [['status', 200], ['eq', 'canPublish', true], ['eq', 'publishBlockers', []]] },
+  { n: 8, jar: 'adm40', m: 'POST', u: '{{admBase}}/stories/{{storyId}}/publish', b: { publishAt: null, availableUntil: null }, checks: [['status', 200], ['eq', 'status', 'published']] },
+  { n: 9, m: 'GET', u: '{{mobBase}}/stories/widgets', h: HMAI,
+    checks: [['status', 200], ['find', 'stories', 'id', '{{storyId}}'], ['truthy', 'stories[id={{storyId}}].previewUrl'], ['len', 'stories[id={{storyId}}].slides', 1]] },
+  { n: 10, calls: [
+    { jar: 'adm40', m: 'POST', u: '{{admBase}}/stories/{{storyId}}/unpublish', checks: [['status', 200], ['eq', 'status', 'draft']] },
+    { m: 'GET', u: '{{mobBase}}/stories/widgets', h: HMAI, checks: [['notFind', 'stories', 'id', '{{storyId}}']] }] },
+  { n: 'П', prep: true, title: 'Создать историю по шагу 2 — {emptyStoryId}', jar: 'adm40', m: 'POST', u: '{{admBase}}/collections/{{collectionId}}/stories',
+    b: { name: 'Тестовая история', regions: ['ru-ru'] }, cap: { emptyStoryId: 'id' }, checks: [['status', 201]] },
+  { n: 11, jar: 'adm40', m: 'POST', u: '{{admBase}}/stories/{{emptyStoryId}}/publish', b: { publishAt: null, availableUntil: null },
+    checks: [P(422, UC), ['find', 'publishBlockers', 'reason', 'noSlides']] },
+  { n: 12, jar: 'adm40', m: 'POST', u: '{{admBase}}/stories/{{storyId}}/media', fields: { purpose: 'slide' }, files: [{ field: 'file', filename: 'preview.png', gen: 'png', w: 512, h: 512 }], checks: [P(422, UC)] },
+  { n: 13, jar: 'adm40', m: 'POST', u: '{{admBase}}/stories/{{storyId}}/media', fields: { purpose: 'slide' }, files: [{ field: 'file', filename: 'соглашение.pdf', gen: 'pdf' }], checks: [P(415, 'Unsupported Media Type')] },
+  { n: 'П', prep: true, cleanup: true, title: 'Очистка стенда (вне ПМИ): удалить тестовые истории', calls: [
+    { jar: 'adm40', m: 'DELETE', u: '{{admBase}}/stories/{{storyId}}', checks: [['status', 204]] },
+    { jar: 'adm40', m: 'DELETE', u: '{{admBase}}/stories/{{emptyStoryId}}', checks: [['status', 204]] }] },
+]},
+];
+</script>
+<script>/* Интерактивная коллекция ПМИ: отправка запросов через локальный serve.py и сверка с ожиданиями ПМИ. */
+'use strict';
+const MISSING = Symbol('missing');
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- утилиты, доступные spec.js ---------- */
+function uuid() { return crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)); }
+function tomorrow() { return new Date(Date.now() + 86400000).toISOString().replace(/\.\d{3}Z$/, 'Z'); }
+function localDate(d) { const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
+function jwtSub(t) { try { return JSON.parse(atob(String(t).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub; } catch (e) { return undefined; } }
+
+/* ---------- состояние ---------- */
+/* Окружение — файл env-<имя>.yaml рядом с serve.py (папку можно сменить: serve.py --envs DIR).
+   Без serve.py (страница открыта как файл) — только localStorage браузера. */
+const LS = { env: 'pmi8.env', envName: 'pmi8.envName', vars: (n) => 'pmi8.vars.' + n };
+const lsJSON = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
+let ENV_NAME = localStorage.getItem(LS.envName) || 'dev';
+let ENV_LIST = [];           // имена окружений из файлов env-*.yaml
+let ENV_DIR = '';
+let ENV_STATE = 'local';     // file — из файла; new — файла ещё нет; broken — файл не разобран; local — нет serve.py
+let ENV_ERR = '';
+let ENV = Object.assign({}, ENV_DEFAULTS, lsJSON(LS.env));
+let VARS = {};
+const RESULTS = {};          // key -> {status, calls:[{sent,resp,checks}], manual:{}}
+let STOP = false, BUSY = false;
+const saveVars = () => { localStorage.setItem(LS.vars(ENV_NAME), JSON.stringify(VARS)); renderVars(); };
+
+async function api(path, body) {
+  const r = await fetch(path, { method: body === undefined ? 'GET' : 'POST', headers: { 'X-PMI': '1', 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+  let j = {}; try { j = await r.json(); } catch (e) { /* не JSON */ }
+  if (!r.ok || j.error) throw new Error(j.error || `HTTP ${r.status} — обновите serve.py до версии из этой сборки`);
+  return j;
+}
+const envHidden = (k) => typeof HIDDEN !== 'undefined' && HIDDEN.length && (
+  (SPEC.filter((p) => HIDDEN.includes(p.id)).some((p) => (p.needs || []).includes(k)) && !SPEC.filter((p) => !HIDDEN.includes(p.id)).some((p) => (p.needs || []).includes(k)))
+  || ['IoT', 'Уведомления'].includes((ENV_LABELS[k] || [])[0]));
+/* ключи файла: известные (кроме скрытых в этой сборке) + свои переменные пользователя */
+const envKeys = (env = ENV) => [...Object.keys(ENV_DEFAULTS).filter((k) => !envHidden(k)), ...Object.keys(env).filter((k) => !(k in ENV_DEFAULTS))];
+const envText = (env, name) => ENVFILE.serialize(env, name, envKeys(env), ENV_LABELS);
+
+async function initEnv() {
+  if (location.protocol !== 'file:') {
+    try {
+      const r = await api('/__envs'); ENV_LIST = r.envs; ENV_DIR = r.dir;
+      if (!ENV_LIST.includes(ENV_NAME)) ENV_NAME = ENV_LIST.includes('dev') ? 'dev' : ENV_LIST[0] || 'dev';
+      if (ENV_LIST.includes(ENV_NAME)) {
+        const { text } = await api('/__env?name=' + encodeURIComponent(ENV_NAME));
+        try { ENV = Object.assign({}, ENV_DEFAULTS, ENVFILE.parse(text)); ENV_STATE = 'file'; }
+        catch (e) { ENV = Object.assign({}, ENV_DEFAULTS); ENV_STATE = 'broken'; ENV_ERR = `Файл env-${ENV_NAME}.yaml не разобран (${e.message}). Исправьте его в текстовом редакторе и обновите страницу — до этого изменения на странице в файл не пишутся.`; }
+      } else ENV_STATE = 'new';
+    } catch (e) { ENV_STATE = 'local'; ENV_ERR = 'Окружения в файлах недоступны: ' + e.message; }
+  }
+  localStorage.setItem(LS.envName, ENV_NAME);
+  if (!ENV.installationId) ENV.installationId = uuid();
+  VARS = localStorage.getItem(LS.vars(ENV_NAME)) !== null ? lsJSON(LS.vars(ENV_NAME)) : lsJSON('pmi8.vars');
+}
+let envSaveT = 0;
+async function saveEnv() {
+  localStorage.setItem(LS.env, JSON.stringify(ENV));
+  if (ENV_STATE === 'local' || ENV_STATE === 'broken') return renderEnvBar();
+  const t = ++envSaveT;
+  try {
+    await api('/__env', { name: ENV_NAME, text: envText(ENV, ENV_NAME) });
+    if (ENV_STATE === 'new') { ENV_STATE = 'file'; ENV_LIST = [...new Set([...ENV_LIST, ENV_NAME])].sort(); }
+    if (t === envSaveT) renderEnvBar(`Сохранено в env-${ENV_NAME}.yaml · ${new Date().toLocaleTimeString('ru-RU')}`);
+  } catch (e) { renderEnvBar('Не удалось сохранить: ' + e.message, true); }
+}
+function switchEnv(name) { localStorage.setItem(LS.envName, name); location.reload(); }
+async function createEnv(copy) {
+  const n = (prompt(copy ? `Имя копии окружения «${ENV_NAME}» (латиница, цифры, «-», «_», «.»):` : 'Имя нового окружения (латиница, цифры, «-», «_», «.»), например stage или local-ivan:') || '').trim();
+  if (!n) return;
+  if (!ENVFILE.NAME_RE.test(n)) return alert('Имя: латиница, цифры, «-», «_», «.», до 40 символов, начинается с буквы или цифры.');
+  if (ENV_LIST.includes(n)) return alert(`Окружение «${n}» уже есть — выберите его в списке.`);
+  if (Object.keys(RESULTS).length && !confirm('Перейти в новое окружение? Результаты прогона на странице сбросятся.')) return;
+  const env = copy ? { ...ENV, installationId: uuid() } : { ...ENV_DEFAULTS, installationId: uuid() };
+  try { await api('/__env', { name: n, text: envText(env, n), create: true }); } catch (e) { return alert('Не удалось создать: ' + e.message); }
+  switchEnv(n);
+}
+async function deleteEnv() {
+  if (!confirm(`Удалить окружение «${ENV_NAME}» — файл env-${ENV_NAME}.yaml? Восстановить его будет нельзя.`)) return;
+  try { await api('/__env-delete', { name: ENV_NAME }); } catch (e) { return alert('Не удалось удалить: ' + e.message); }
+  localStorage.removeItem(LS.vars(ENV_NAME));
+  const rest = ENV_LIST.filter((x) => x !== ENV_NAME);
+  switchEnv(rest.includes('dev') ? 'dev' : rest[0] || 'dev');
+}
+
+/* ---------- шаблоны ---------- */
+class TplError extends Error {}
+function ctxGet(k, ctx) {
+  if (k === '$uuid') return uuid();
+  if (k === '$tomorrow') return tomorrow();
+  if (ctx && k in ctx) return ctx[k];
+  if (k in VARS) return VARS[k];
+  if (k in ENV && ENV[k] !== '') return ENV[k];
+  throw new TplError(`Не задано значение {{${k}}} — выполните предыдущие шаги позиции или задайте его в «Окружении».`);
+}
+function resolveJSONText(text, ctx) {
+  return text.replace(/"\{\{([$\w]+)\}\}"/g, (m, k) => JSON.stringify(ctxGet(k, ctx)))
+             .replace(/\{\{([$\w]+)\}\}/g, (m, k) => { const v = ctxGet(k, ctx); return typeof v === 'string' ? JSON.stringify(v).slice(1, -1) : String(v); });
+}
+function resolvePlain(text, ctx) { return String(text).replace(/\{\{([$\w]+)\}\}/g, (m, k) => { const v = ctxGet(k, ctx); return typeof v === 'string' ? v : JSON.stringify(v); }); }
+function tv(val, ctx) { return typeof val === 'string' && val.includes('{{') ? resolvePlain(val, ctx) : val; }
+
+/* ---------- пути в JSON: a.b[0].c, [k=v] ---------- */
+function getPath(obj, path) {
+  if (!path) return obj;
+  const re = /([^.[\]]+)|\[([^\]]*)\]/g; let m, cur = obj;
+  while ((m = re.exec(path))) {
+    if (cur === null || cur === undefined) return MISSING;
+    if (m[2] !== undefined) {
+      const f = m[2];
+      if (/^\d+$/.test(f)) { if (!Array.isArray(cur) || +f >= cur.length) return MISSING; cur = cur[+f]; continue; }
+      const [k, v] = f.split('=');
+      if (!Array.isArray(cur)) return MISSING;
+      const hit = cur.find((x) => x && String(x[k]) === v);
+      if (hit === undefined) return MISSING; cur = hit; continue;
+    }
+    const name = m[1];
+    if (Array.isArray(cur) && /^\d+$/.test(name)) { if (+name >= cur.length) return MISSING; cur = cur[+name]; }
+    else if (typeof cur === 'object' && name in cur) cur = cur[name];
+    else return MISSING;
+  }
+  return cur;
+}
+const fmt = (v) => { if (v === MISSING) return 'поля нет'; const s = JSON.stringify(v); return s === undefined ? String(v) : s.length > 160 ? s.slice(0, 157) + '…' : s; };
+const deepEq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/* ---------- проверки ---------- */
+const C = (text, ok, actual, extra = {}) => ({ text, ok: !!ok, actual: String(actual), ...extra });
+function evalCheck(ch, r, ctx, key, idx) {
+  const [type, ...a] = ch; const j = r.json; const g = (p) => getPath(j, tv(p, ctx));
+  switch (type) {
+    case 'status': return [C(`HTTP ${a[0]}`, r.status === a[0], `HTTP ${r.status}`)];
+    case 'problem': return [C(`HTTP ${a[0]}`, r.status === a[0], `HTTP ${r.status}`), C(`title = «${a[1]}»`, g('title') === a[1], fmt(g('title'))), C(`status = ${a[0]}`, g('status') === a[0], fmt(g('status')))];
+    case 'eq': { const want = tv(a[1], ctx), got = g(a[0]); return [C(`${tv(a[0], ctx) || 'тело'} = ${fmt(want)}`, got !== MISSING && deepEq(got, want), fmt(got))]; }
+    case 'has': { const miss = a.filter((p) => g(p) === MISSING); return [C('есть ' + a.join(', '), !miss.length, miss.length ? 'нет: ' + miss.join(', ') : 'все поля есть')]; }
+    case 'truthy': { const v = g(a[0]); return [C(`${a[0]} заполнено`, v !== MISSING && v !== null && v !== '' && v !== false, fmt(v))]; }
+    case 'absent': { const v = g(a[0]); return [C(`${a[0]} не выдан`, v === MISSING, v === MISSING ? 'нет' : 'выдан')]; }
+    case 'isList': { const v = g(a[0]); return [C(`${a[0]} — массив`, Array.isArray(v), Array.isArray(v) ? `массив, элементов: ${v.length}` : fmt(v))]; }
+    case 'empty': return [C('тело пустое', !r.size, r.size ? `${r.size} байт` : 'пустое')];
+    case 'includes': { const v = g(a[0]); const ok = Array.isArray(v) && a[1].every((x) => v.includes(x)); return [C(`${a[0]} содержит ${a[1].map((x) => `«${x}»`).join(' и ')}`, ok, fmt(v))]; }
+    case 'oneOf': { const v = g(a[0]); return [C(`${a[0]}: ${a[1].map((x) => `«${x}»`).join(' или ')}`, a[1].includes(v), fmt(v))]; }
+    case 'errloc': { const e = g('errors'); const locs = Array.isArray(e) ? e.map((x) => x.location) : []; return [C(`в errors location = «${a[0]}»`, locs.includes(a[0]), locs.length ? fmt(locs) : fmt(e))]; }
+    case 'errmention': { const e = g('errors'); return [C(`в errors указан ${a[0]}`, e !== MISSING && JSON.stringify(e).includes(a[0]), fmt(e))]; }
+    case 'header': { const v = r.headers[a[0]]; return [C(`заголовок ${a[0]}${a[1] === '/' ? '' : ': ' + a[1]}`, v !== undefined && v.includes(a[1]), v === undefined ? 'заголовка нет' : v)]; }
+    case 'cookie': { const v = r.headers['set-cookie'] || ''; return [C(`установлен cookie ${a[0]}`, v.includes(a[0] + '='), v.includes(a[0] + '=') ? 'есть' : 'нет')]; }
+    case 'find': case 'notFind': {
+      const arr = g(a[0]); const want = tv(a[2], ctx); const hit = Array.isArray(arr) && arr.some((x) => x && deepEq(x[a[1]], want));
+      const label = `${a[0] || 'массив'}: ${type === 'find' ? 'есть' : 'нет'} элемента ${a[1]} = ${fmt(want)}`;
+      return [C(label, type === 'find' ? hit : Array.isArray(arr) && !hit, Array.isArray(arr) ? `${a[1]}: ${fmt(arr.map((x) => x && x[a[1]]))}` : fmt(arr))]; }
+    case 'allEq': { const arr = g(a[0]); const ok = Array.isArray(arr) && arr.every((x) => deepEq(x[a[1]], a[2])); return [C(`у всех элементов ${a[0] || ''} ${a[1]} = ${fmt(a[2])} (пустой массив допустим)`, ok, Array.isArray(arr) ? `элементов: ${arr.length}` : fmt(arr))]; }
+    case 'len': { const v = g(a[0]); return [C(`${a[0] || 'массив'}: элементов ${a[1]}`, Array.isArray(v) && v.length === a[1], Array.isArray(v) ? `элементов: ${v.length}` : fmt(v))]; }
+    case 'tail': { const v = g(a[0]); const names = Array.isArray(v) ? v.map((x) => x.name) : v; const ok = Array.isArray(names) && deepEq(names.slice(-a[1].length), a[1]);
+      return [C(`${a[0]} заканчивается на ${a[1].map((x) => `«${x}»`).join(' → ')}`, ok, fmt(names))]; }
+    case 'contains': { const v = g(a[0]); return [C(`${a[0]} содержит «${a[1]}»`, typeof v === 'string' && v.includes(a[1]), fmt(v))]; }
+    case 'seq': { const v = g(a[0]); const s = Array.isArray(v) ? v.map((x) => x[a[1]]) : v; return [C(`${a[0]}: ${a[1]} по порядку ${fmt(a[2])}`, deepEq(s, a[2]), fmt(s))]; }
+    case 'sorted': { const v = g(a[0]); const s = Array.isArray(v) ? v.map((x) => x[a[1]]) : []; const ok = Array.isArray(v) && s.every((x, i) => !i || String(s[i - 1]) <= String(x)); return [C(`${a[0]} по возрастанию ${a[1]}`, ok, fmt(s))]; }
+    case 'fn': { try { const [ok, act] = a[1](j === undefined ? {} : (j || {}), r, ctx); return [C(a[0], ok, act)]; } catch (e) { return [C(a[0], false, 'ошибка проверки: ' + e.message)]; } }
+    case 'manual': { const mk = `${key}#${idx}#${a[0]}`; const st = (RESULTS[key] && RESULTS[key].manual || {})[mk];
+      return [C(a[0], st === true, st === undefined ? 'подтвердите вручную' : st ? 'подтверждено' : 'не подтверждено', { manual: mk, pending: st === undefined })]; }
+    default: return [C('неизвестная проверка ' + type, false, '')];
+  }
+}
+
+/* ---------- файлы ---------- */
+async function genFile(f) {
+  if (f.gen === 'pdf') return { b64: PDF_B64, type: 'application/pdf' };
+  const c = document.createElement('canvas'); c.width = f.w; c.height = f.h; const x = c.getContext('2d');
+  const gr = x.createLinearGradient(0, 0, f.w, f.h); gr.addColorStop(0, '#3557d6'); gr.addColorStop(1, '#1a7f4b'); x.fillStyle = gr; x.fillRect(0, 0, f.w, f.h);
+  x.fillStyle = '#fff'; x.font = `bold ${Math.round(f.w / 9)}px sans-serif`; x.textAlign = 'center'; x.fillText('ПМИ', f.w / 2, f.h / 2);
+  const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
+  return { b64: await blobB64(blob), type: 'image/png' };
+}
+async function blobB64(blob) { const u = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+async function sha256hex(bytes) { const h = await crypto.subtle.digest('SHA-256', bytes); return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join(''); }
+
+/* ---------- модель шагов ---------- */
+const POS = SPEC.filter((p) => !(typeof HIDDEN !== 'undefined' && HIDDEN.includes(p.id))).map((p) => {
+  const pmi = PMI.find((x) => x.id === p.id) || { steps: [], meta: {}, title: p.id };
+  let prepN = 0;
+  const steps = p.steps.map((s) => {
+    const key = s.prep ? `${p.id}:П${++prepN}` : `${p.id}:${s.n}`;
+    const pm = s.prep ? null : pmi.steps.find((x) => x.n === s.n);
+    const calls = s.manualOnly ? [] : (s.calls || [s]).map((c) => ({ ...c, jar: c.jar || s.jar }));
+    return { ...s, key, pmi: pm, calls, title: s.prep ? s.title : (pm ? pm.title : `Шаг ${s.n}`), pos: p.id };
+  });
+  return { ...p, pmi, steps };
+});
+const STEP = {}; POS.forEach((p) => p.steps.forEach((s) => { STEP[s.key] = s; }));
+
+function bodyTemplate(c) {
+  if (c.text !== undefined) return c.text;
+  if (c.b === undefined) return '';
+  return JSON.stringify(c.b, null, 2);
+}
+function methodPath(s) {
+  const c = s.calls[0]; if (!c) return ['', s.where || 'фраза в навыке'];
+  return [c.m, c.u.replace(/^\{\{\w+\}\}/, '')];
+}
+
+/* ---------- отправка ---------- */
+function parseHeaders(text, ctx) {
+  const h = {}; String(text || '').split('\n').forEach((l) => { const i = l.indexOf(':'); if (i > 0) { const k = l.slice(0, i).trim(); if (k) h[k] = resolvePlain(l.slice(i + 1).trim(), ctx); } }); return h;
+}
+async function sendCall(s, ci, ctx) {
+  const c = s.calls[ci]; const ed = editorOf(s.key, ci);
+  const url = resolvePlain(ed.url, ctx);
+  const headers = parseHeaders(ed.headers, ctx);
+  let body = { kind: 'none' }, shown = null;
+  if (c.files) {
+    const files = []; for (const f of c.files) { const g = await genFile(f); files.push({ field: f.field, filename: f.filename, type: g.type, b64: g.b64 }); }
+    const fields = {}; Object.entries(c.fields || {}).forEach(([k, v]) => { fields[k] = resolvePlain(v, ctx); });
+    body = { kind: 'multipart', fields, files };
+    shown = { 'multipart/form-data': { ...fields, ...Object.fromEntries(c.files.map((f, i) => [f.field, `[${f.filename}, ${files[i].type}${f.w ? `, ${f.w}×${f.h}` : ''}, ${Math.round(files[i].b64.length * 0.75)} байт]`])) } };
+  } else if (ed.body.trim()) {
+    const isText = c.text !== undefined;
+    const data = isText ? resolvePlain(ed.body, ctx) : resolveJSONText(ed.body, ctx);
+    if (!Object.keys(headers).some((k) => k.toLowerCase() === 'content-type')) headers['Content-Type'] = 'application/json';
+    body = { kind: isText ? 'text' : 'json', data };
+    try { shown = isText ? data : JSON.parse(data); } catch (e) { shown = data; }
+  }
+  const res = await fetch('/__send', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PMI': '1' },
+    body: JSON.stringify({ method: ed.method, url, headers, body, jar: c.jar ? `${ENV_NAME}:${c.jar}` : null }) }).then((x) => x.json());
+  const sent = { method: ed.method, url, headers: res.sentHeaders || headers, body: shown };
+  if (res.error) return { sent, error: res.error };
+  const h = {}; (res.headers || []).forEach(([k, v]) => { const lk = k.toLowerCase(); h[lk] = h[lk] ? h[lk] + '\n' + v : v; });
+  const r = { status: res.status, ms: res.ms, size: res.size, headers: h, text: res.text, json: undefined };
+  if (res.text) { try { r.json = JSON.parse(res.text); } catch (e) { /* не JSON */ } }
+  if (res.b64) { const bin = Uint8Array.from(atob(res.b64), (ch) => ch.charCodeAt(0)); r.sha256 = await sha256hex(bin); r.binary = true; }
+  return { sent, resp: r };
+}
+
+function makeCtx(extra) { return Object.assign({}, ENV, VARS, extra || {}); }
+function commitCtx(ctx) {
+  let changed = false;
+  for (const [k, v] of Object.entries(ctx)) { if (k.startsWith('$')) continue; if (k in ENV && ENV[k] === v && !(k in VARS)) continue; if (!deepEq(VARS[k], v)) { VARS[k] = v; changed = true; } }
+  if (changed) saveVars();
+}
+
+async function runStep(key, opts = {}) {
+  const s = STEP[key];
+  if (s.manualOnly) return;
+  if (s.confirm && !opts.confirmed && !confirm(resolvePlain(s.confirm, makeCtx()))) return 'cancel';
+  const out = { status: 'RUN', calls: [], manual: (RESULTS[key] || {}).manual || {} };
+  RESULTS[key] = out; renderResult(key);
+  try {
+    for (let ci = 0; ci < s.calls.length; ci++) {
+      const c = s.calls[ci];
+      const each = c.each ? (VARS[c.each] || ENV[c.each] || ['ru']) : [null];
+      for (const [idx, item] of each.entries()) {
+        const extra = item !== null ? { $lang: item, $done: each.slice(0, idx + 1) } : {};
+        const ctx = makeCtx(extra);
+        if (c.pre) c.pre(ctx);
+        commitCtx(ctx);
+        let attempt = 0, rec;
+        for (;;) {
+          rec = await sendCall(s, ci, makeCtx(extra));
+          rec.label = (c.label || '') + (item !== null ? ` [${item}]` : '');
+          if (rec.error) break;
+          const cctx = makeCtx(extra);
+          rec.checks = (c.checks || []).flatMap((ch, i) => evalCheck(ch, rec.resp, cctx, key, `${ci}.${i}`));
+          if (!c.retry && !s.retry) break;
+          if (rec.checks.every((x) => x.ok) || attempt >= (s.retry || c.retry)) break;
+          attempt++; rec.note = `повтор ${attempt}`; await new Promise((res) => setTimeout(res, 5000));
+        }
+        out.calls.push(rec);
+        if (rec.error) throw new Error(rec.error);
+        if (c.cap) {
+          const cctx = makeCtx();
+          for (const [k, p] of Object.entries(c.cap)) {
+            let v;
+            if (typeof p === 'function') v = p(rec.resp.json || {}, rec.resp, cctx);
+            else if (p === '$json') v = rec.resp.json;
+            else { try { v = getPath(rec.resp.json, resolvePlain(p, cctx)); } catch (e) { v = MISSING; } }
+            if (v !== MISSING && v !== undefined) { VARS[k] = v; cctx[k] = v; }
+          }
+          saveVars();
+        }
+        renderResult(key);
+      }
+    }
+    out.status = statusOf(out);
+  } catch (e) {
+    out.status = 'ERROR'; out.error = e instanceof TplError ? e.message : `Запрос не выполнен: ${e.message}`;
+  }
+  renderResult(key); renderTotals();
+  return out.status;
+}
+function statusOf(out) {
+  const all = out.calls.flatMap((c) => c.checks || []);
+  if (all.some((c) => !c.ok && !c.pending)) return 'FAIL';
+  if (all.some((c) => c.pending)) return 'WAIT';
+  return 'PASS';
+}
+
+async function runPosition(pid, inBatch) {
+  const p = POS.find((x) => x.id === pid);
+  if (p.manual) return;
+  if (p.steps.some((s) => s.confirm) && !confirm(resolvePlain(p.steps.find((s) => s.confirm).confirm, makeCtx()))) return;
+  for (const s of p.steps) {
+    if (STOP) break;
+    const st = await runStep(s.key, { confirmed: true });
+    document.getElementById('s-' + cssKey(s.key)).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (st === 'ERROR' && s.prep) break;
+  }
+}
+async function runAll() {
+  if (BUSY) return; BUSY = true; STOP = false; toggleBusy(true);
+  for (const p of POS) {
+    if (STOP) break;
+    if (p.manual) continue;
+    const miss = (p.needs || []).filter((k) => !(VARS[k] || ENV[k]));
+    if (miss.length) continue;
+    await runPosition(p.id, true);
+  }
+  BUSY = false; toggleBusy(false);
+}
+
+/* ---------- интерфейс ---------- */
+const cssKey = (k) => k.replace(/[.:]/g, '_');
+const STATUS = { PASS: ['ok', 'Совпало'], FAIL: ['bad', 'Расхождение'], ERROR: ['bad', 'Ошибка'], WAIT: ['wait', 'Ждёт подтверждения'], RUN: ['run', 'Отправляется…'], NONE: ['skip', 'Не отправлялся'] };
+const METHOD_CLS = { GET: 'm-get', POST: 'm-post', PUT: 'm-put', PATCH: 'm-patch', DELETE: 'm-del' };
+
+function hlJSON(o) {
+  let s = esc(JSON.stringify(o, (k, v) => (['accessToken', 'refreshToken'].includes(k) && typeof v === 'string' && v.length > 40 ? short(v) : v), 2));
+  s = s.replace(/(&quot;(?:[^&]|&(?!quot;))*?&quot;)(\s*:)/g, '<span class="k">$1</span>$2')
+       .replace(/(:\s*|^\s*|\[\s*|,\s*)(&quot;(?:[^&]|&(?!quot;))*?&quot;)/gm, '$1<span class="s">$2</span>')
+       .replace(/\b(true|false|null)\b/g, '<span class="b">$1</span>')
+       .replace(/(?<![\w"#-])(-?\d+(?:\.\d+)?)(?![\w-])/g, '<span class="n">$1</span>');
+  return s;
+}
+const short = (t) => (typeof t === 'string' && t.length > 40 ? t.slice(0, 12) + '…' + t.slice(-6) : t);
+function maskH(k, v) {
+  const lk = k.toLowerCase();
+  if (lk === 'authorization' && /^Bearer /.test(v)) return 'Bearer ' + short(v.slice(7));
+  if (lk === 'cookie' || lk === 'set-cookie') return String(v).split('\n').map((x) => x.replace(/=([^;]{8})[^;]*/, '=$1…')).join('\n');
+  return v;
+}
+function headersHTML(h) {
+  const e = Object.entries(h || {}); if (!e.length) return '';
+  return '<div class="hdrs">' + e.map(([k, v]) => `<div class="hrow"><span class="hk">${esc(k)}</span><span class="hv">${esc(maskH(k, v))}</span></div>`).join('') + '</div>';
+}
+function bodyHTML(b) {
+  if (b === null || b === undefined || b === '') return '<div class="empty">без тела</div>';
+  if (typeof b === 'object') return `<pre class="code">${hlJSON(b)}</pre>`;
+  return `<pre class="code">${esc(b)}</pre>`;
+}
+function curlOf(sent) {
+  const parts = [`curl -X ${sent.method} '${sent.url}'`];
+  Object.entries(sent.headers || {}).forEach(([k, v]) => { if (!/^content-type$/i.test(k) || !String(v).includes('multipart')) parts.push(`-H '${k}: ${v}'`); });
+  const b = sent.body;
+  if (b && typeof b === 'object' && b['multipart/form-data']) Object.entries(b['multipart/form-data']).forEach(([k, v]) => parts.push(`-F '${k}=${v}'`));
+  else if (b !== null && b !== undefined && b !== '') parts.push(`-d '${(typeof b === 'string' ? b : JSON.stringify(b)).replace(/'/g, "'\\''")}'`);
+  return parts.join(' \\\n  ');
+}
+function callHTML(rec) {
+  const s = rec.sent; const path = s.url.replace(/^https?:\/\/[^/]+/, ''); const host = (s.url.match(/^https?:\/\/[^/]+/) || [''])[0];
+  const left = `<div class="side req"><div class="sidehead"><span class="arrow">→</span> Отправлено${rec.label ? ' · ' + esc(rec.label) : ''}
+    <button class="copy" data-curl="${esc(curlOf(s))}">cURL</button></div>
+    <div class="line"><span class="method ${METHOD_CLS[s.method] || ''}">${s.method}</span><span class="path">${esc(path)}</span></div>
+    <div class="host">${esc(host)}</div>${headersHTML(s.headers)}${bodyHTML(s.body)}</div>`;
+  let right;
+  if (rec.error) right = `<div class="side resp"><div class="sidehead"><span class="arrow">←</span> Получено</div><div class="errbox">${esc(rec.error)}</div></div>`;
+  else {
+    const r = rec.resp; const cc = r.status < 300 ? 'c2' : r.status < 500 ? 'c4' : 'c5';
+    const body = r.binary ? `<div class="empty">двоичный файл, ${r.size} байт, SHA-256 ${esc(r.sha256)}</div>` : r.json !== undefined ? bodyHTML(r.json) : r.text ? bodyHTML(r.text) : '<div class="empty">тело пустое</div>';
+    const keep = ['content-type', 'location', 'set-cookie', 'content-disposition', 'content-length'];
+    const hh = Object.fromEntries(Object.entries(r.headers).filter(([k]) => keep.includes(k)));
+    right = `<div class="side resp"><div class="sidehead"><span class="arrow">←</span> Получено${rec.note ? ' · ' + esc(rec.note) : ''}<span class="ms">${r.ms} мс</span></div>
+      <div class="line"><span class="code ${cc}">HTTP ${r.status}</span></div>${headersHTML(hh)}${body}</div>`;
+  }
+  return `<div class="call">${left}${right}</div>`;
+}
+function checksHTML(key, recs) {
+  const items = recs.flatMap((r) => (r.checks || []));
+  if (!items.length) return '<div class="muted">—</div>';
+  return '<ul class="checks">' + items.map((c) => {
+    const cls = c.pending ? 'p' : c.ok ? 'y' : 'n';
+    const btns = c.manual ? `<span class="mbtns"><button data-man="${esc(c.manual)}" data-key="${esc(key)}" data-v="1">Да</button><button data-man="${esc(c.manual)}" data-key="${esc(key)}" data-v="0">Нет</button></span>` : '';
+    return `<li class="${cls}"><span class="mark">${c.pending ? '?' : c.ok ? '✓' : '✗'}</span><span class="ct">${esc(c.text)}${btns}</span><span class="ca">${esc(c.actual)}</span></li>`;
+  }).join('') + '</ul>';
+}
+function editorHTML(s) {
+  return s.calls.map((c, ci) => {
+    const files = c.files ? `<div class="files">multipart/form-data: ${Object.entries(c.fields || {}).map(([k, v]) => `<code>${esc(k)}=${esc(v)}</code>`).join(' ')}
+      ${c.files.map((f) => `<code>${esc(f.field)} = ${esc(f.filename)} (${f.gen === 'pdf' ? 'PDF' : `PNG ${f.w}×${f.h}`}, создаётся при отправке)</code>`).join(' ')}</div>` : '';
+    const body = c.files ? '' : `<label class="lbl">Тело${c.text !== undefined ? ' (текст)' : ' (JSON)'}</label><textarea class="ed-body" spellcheck="false" rows="${Math.min(14, Math.max(2, bodyTemplate(c).split('\n').length))}">${esc(bodyTemplate(c))}</textarea>`;
+    return `<div class="editor" data-ci="${ci}">
+      ${s.calls.length > 1 ? `<div class="calllabel">Запрос ${ci + 1} из ${s.calls.length}${c.label ? ' · ' + esc(c.label) : ''}${c.each ? ' · для каждого языка региона' : ''}</div>` : c.each ? '<div class="calllabel">Для каждого основного языка региона</div>' : ''}
+      <div class="urlrow"><select class="ed-method">${['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map((m) => `<option${m === c.m ? ' selected' : ''}>${m}</option>`).join('')}</select>
+      <input class="ed-url" spellcheck="false" value="${esc(c.u)}">${c.jar ? `<span class="jar" title="Cookie-сессия админки на локальном сервере">cookie: ${esc(c.jar)}</span>` : ''}</div>
+      <label class="lbl">Заголовки</label><textarea class="ed-h" spellcheck="false" rows="${Math.max(1, (c.h || '').split('\n').length)}">${esc(c.h || '')}</textarea>
+      ${body}${files}</div>`;
+  }).join('');
+}
+function editorOf(key, ci) {
+  const el = document.querySelector(`#s-${cssKey(key)} .editor[data-ci="${ci}"]`);
+  return { method: $('.ed-method', el).value, url: $('.ed-url', el).value, headers: $('.ed-h', el).value, body: $('.ed-body', el) ? $('.ed-body', el).value : '' };
+}
+function groupTag(s) {
+  if (s.cleanup) return '<span class="tag fin">очистка</span>';
+  if (s.prep) return '<span class="tag prep">подготовка</span>';
+  const g = (s.pmi && s.pmi.group || '').toLowerCase();
+  return g.startsWith('позитив') ? '<span class="tag pos">позитивный</span>' : g.startsWith('негатив') ? '<span class="tag neg">негативный</span>' : g.startsWith('заверш') ? '<span class="tag fin">завершение</span>' : '';
+}
+function stepHTML(s) {
+  const [m, path] = methodPath(s);
+  const exp = s.pmi ? s.pmi.expected.map(esc).join('<br>') : '<span class="muted">Подготовка, не шаг ПМИ — нужна для следующих шагов.</span>';
+  const hint = s.calls.map((c) => c.hint).filter(Boolean).map((h) => `<div class="hint">${esc(h)}</div>`).join('');
+  if (s.manualOnly) {
+    return `<details class="step st-skip" id="s-${cssKey(s.key)}" data-status="NONE" data-search="${esc((s.pos + ' ' + s.title).toLowerCase())}">
+      <summary><span class="num">${s.n}</span><span class="stitle">${esc(s.title)}</span>${groupTag(s)}<span class="sm-wrap"><span class="spath">${esc(s.where || 'фраза в навыке Алисы')}</span></span><span class="pill skip" data-pill>Не проверялся</span></summary>
+      <div class="sbody"><div class="pmireq"><div class="sidehead">Действие по ПМИ</div><pre class="code">${esc((s.pmi ? s.pmi.request : []).join('\n'))}</pre></div>
+      <div class="cmp"><div class="exp"><div class="ch">Ожидаемый результат (ПМИ)</div>${exp}</div>
+      <div class="act"><div class="ch">Фактический результат</div><p class="muted">${esc(s.ask || 'Скажите фразу в навыке и отметьте результат:')}</p>
+      <div class="mbtns big"><button data-alice="${esc(s.key)}" data-v="1">Совпало</button><button data-alice="${esc(s.key)}" data-v="0">Не совпало</button></div></div></div></div></details>`;
+  }
+  return `<details class="step st-none" id="s-${cssKey(s.key)}" data-status="NONE" data-search="${esc((s.pos + ' ' + s.title + ' ' + path).toLowerCase())}">
+    <summary><span class="num">${s.prep ? 'П' : s.n}</span><span class="stitle">${esc(s.title)}</span>${groupTag(s)}
+      <span class="sm-wrap"><span class="method sm ${METHOD_CLS[m] || ''}">${m}</span><span class="spath">${esc(path)}</span></span>
+      <span class="pill skip" data-pill>Не отправлялся</span><button class="send mini" data-run="${esc(s.key)}" title="Отправить">▶</button></summary>
+    <div class="sbody">${hint}<div class="eds">${editorHTML(s)}</div>
+      <div class="actions"><button class="send" data-run="${esc(s.key)}">▶ Отправить${s.calls.length > 1 ? ` (${s.calls.length} запроса)` : ''}</button><button class="ghost" data-reset="${esc(s.key)}">Вернуть запрос по ПМИ</button></div>
+      <div class="result"></div>
+      <div class="cmp"><div class="exp"><div class="ch">Ожидаемый результат (ПМИ)</div>${exp}</div><div class="act"><div class="ch">Фактический результат</div><div class="actual"><span class="muted">Запрос ещё не отправлялся.</span></div></div></div>
+    </div></details>`;
+}
+function renderResult(key) {
+  const el = document.getElementById('s-' + cssKey(key)); const r = RESULTS[key]; if (!el) return;
+  const st = r ? r.status : 'NONE'; const [cls, label] = STATUS[st];
+  el.dataset.status = st; el.className = `step st-${cls}`;
+  const pill = $('[data-pill]', el); pill.className = `pill ${cls}`; pill.textContent = label;
+  if (STEP[key].manualOnly) return;
+  $('.result', el).innerHTML = r ? (r.calls || []).map(callHTML).join('') + (r.error ? `<div class="errbox">${esc(r.error)}</div>` : '') : '';
+  $('.actual', el).innerHTML = r && r.calls.length ? checksHTML(key, r.calls) : r && r.status === 'RUN' ? '<span class="muted">Отправляется…</span>' : r && r.error ? `<span class="bad-t">${esc(r.error)}</span>` : '<span class="muted">Запрос ещё не отправлялся.</span>';
+  if (r && (r.status === 'FAIL' || r.status === 'ERROR' || r.status === 'WAIT')) el.open = true;
+}
+function renderTotals() {
+  const c = { PASS: 0, FAIL: 0, NONE: 0, WAIT: 0 };
+  POS.forEach((p) => {
+    let pc = { PASS: 0, BAD: 0, ALL: 0 };
+    p.steps.filter((s) => !s.prep).forEach((s) => {
+      const st = (RESULTS[s.key] || {}).status || 'NONE'; pc.ALL++;
+      if (st === 'PASS') { c.PASS++; pc.PASS++; } else if (st === 'FAIL' || st === 'ERROR') { c.FAIL++; pc.BAD++; } else if (st === 'WAIT') c.WAIT++; else c.NONE++;
+    });
+    const a = document.querySelector(`nav a[href="#p${p.id}"]`);
+    a.className = pc.BAD ? 'nav-bad' : pc.PASS === pc.ALL && pc.ALL ? 'nav-ok' : pc.PASS ? 'nav-part' : 'nav-none';
+    $('.nc', a).textContent = `${pc.PASS}/${pc.ALL}`;
+  });
+  $('#t-pass').textContent = c.PASS; $('#t-fail').textContent = c.FAIL; $('#t-none').textContent = c.NONE + c.WAIT;
+  const done = c.PASS + c.FAIL; const pct = done ? Math.round(100 * c.PASS / done) : 0;
+  $('#t-pct').textContent = done ? pct + '%' : '—'; $('#t-bar').style.width = pct + '%';
+}
+function renderEnv() {
+  const groups = {};
+  envKeys().forEach((k) => { const [g, l] = ENV_LABELS[k] || ['Свои переменные', '']; (groups[g] = groups[g] || []).push([k, l]); });
+  $('#env').innerHTML = Object.entries(groups).map(([g, items]) => `<fieldset><legend>${esc(g)}</legend>${items.map(([k, l]) => {
+    const own = !(k in ENV_DEFAULTS);
+    const dflt = !own && ENV_DEFAULTS[k] !== '' && ENV[k] !== ENV_DEFAULTS[k] ? ` title="Пример: ${esc(ENV_DEFAULTS[k])}"` : '';
+    return `<label${dflt}><span>${esc(l)} <code>{{${esc(k)}}}</code>${own ? ` <button class="xvar" data-delenv="${esc(k)}" title="Удалить переменную">✕</button>` : ''}</span><input data-env="${esc(k)}" value="${esc(ENV[k] ?? '')}" placeholder="${esc(own ? '' : ENV_DEFAULTS[k])}" spellcheck="false"${/Pass/.test(k) ? ' type="password"' : ''}></label>`;
+  }).join('')}</fieldset>`).join('');
+  renderEnvBar();
+}
+function renderEnvBar(msg, bad) {
+  const sel = $('#envsel'); if (!sel) return;
+  const names = ENV_LIST.includes(ENV_NAME) ? ENV_LIST : [...ENV_LIST, ENV_NAME].sort();
+  sel.innerHTML = names.map((n) => `<option value="${esc(n)}"${n === ENV_NAME ? ' selected' : ''}>${esc(n)}${n === ENV_NAME && ENV_STATE === 'new' ? ' (ещё не сохранено)' : ''}</option>`).join('');
+  const local = ENV_STATE === 'local';
+  ['#envsel', '#envnew', '#envcopy'].forEach((s) => { $(s).disabled = local; });
+  $('#envdel').disabled = local || ENV_STATE === 'new';
+  document.querySelectorAll('[data-envname]').forEach((x) => { x.textContent = ENV_NAME; });
+  const file = `env-${ENV_NAME}.yaml`;
+  const info = msg || (ENV_STATE === 'file' ? `Файл ${file}${ENV_DIR ? ' в ' + ENV_DIR : ''}. Изменения сохраняются в него сами, когда курсор уходит из поля.`
+    : ENV_STATE === 'new' ? `Файла окружения ещё нет — в полях пример (стенд Dev из ПМИ). Файл ${file} создастся, как только вы измените любое поле.`
+    : ENV_ERR || 'Страница открыта без serve.py: значения сохраняются только в этом браузере.');
+  const st = $('#envstatus'); st.textContent = info; st.classList.toggle('bad-t', !!bad || ENV_STATE === 'broken' || (local && !!ENV_ERR));
+}
+function renderVars() {
+  const el = $('#vars'); if (!el) return;
+  const e = Object.entries(VARS);
+  el.innerHTML = e.length ? '<table>' + e.map(([k, v]) => `<tr><td><code>{{${esc(k)}}}</code></td><td><input data-var="${esc(k)}" value="${esc(typeof v === 'string' ? v : JSON.stringify(v))}" spellcheck="false"></td></tr>`).join('') + '</table>'
+    : '<p class="muted">Пока пусто. Значения из ответов (токены, id объектов и т. п.) появятся здесь после отправки запросов.</p>';
+}
+function toggleBusy(b) { $('#runall').disabled = b; $('#stop').disabled = !b; }
+
+function render() {
+  const nav = POS.map((p) => `<a href="#p${p.id}" class="nav-none"><span class="dot"></span><span class="nid">${p.id}</span><span class="nt">${esc(p.pmi.title.replace(/^Реализация API /, '').replace(/^«|»$/g, ''))}</span><span class="nc">0/0</span></a>`).join('');
+  $('nav').innerHTML = nav;
+  $('#positions').innerHTML = POS.map((p) => {
+    const meta = ['Основание', 'Методы API', 'Предусловия'].filter((k) => p.pmi.meta[k]).map((k) => `<div class="mrow"><div class="mk">${k}</div><div class="mv">${esc(p.pmi.meta[k])}</div></div>`).join('');
+    const needs = p.needs ? `<div class="banner" data-needs="${p.needs.join(',')}"></div>` : '';
+    const manual = p.manual ? '<div class="banner">Проверяется голосом в навыке Алисы, а не запросом к API: скажите фразу и отметьте, совпал ли ответ с ожидаемым.</div>' : '';
+    return `<section id="p${p.id}" class="pos"><div class="poshead"><div><div class="pid">Позиция ${p.id}</div><h2>${esc(p.pmi.title)}</h2></div>
+      ${p.manual ? '' : `<button class="send" data-runpos="${p.id}">▶ Выполнить позицию</button>`}</div>${needs}${manual}
+      <details class="pmeta"><summary>Основание, методы, предусловия</summary>${meta}</details>
+      <div class="steps">${p.steps.map(stepHTML).join('')}</div>
+      <div class="final"><div class="ch">Итоговый ожидаемый результат (ПМИ)</div>${esc(p.pmi.meta['Итоговый ожидаемый результат'] || '')}</div></section>`;
+  }).join('');
+  renderEnv(); renderVars(); renderNeeds(); renderTotals();
+}
+function renderNeeds() {
+  document.querySelectorAll('[data-needs]').forEach((b) => {
+    const miss = b.dataset.needs.split(',').filter((k) => !(VARS[k] || ENV[k]));
+    b.style.display = miss.length ? '' : 'none';
+    b.innerHTML = miss.length ? `<b>Нужно перед запуском:</b> ${miss.map((k) => `<code>{{${k}}}</code> — ${esc((ENV_LABELS[k] || [, k === 'deviceA' || k === 'deviceB' ? 'получается в позиции 1.30 (шаг 6 и подготовка «П»)' : k])[1])}`).join('; ')}. «Выполнить всё» эту позицию пропускает.` : '';
+  });
+}
+
+/* ---------- события ---------- */
+document.addEventListener('click', async (e) => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.run) { e.preventDefault(); if (BUSY) return; BUSY = true; toggleBusy(true); STOP = false; const el = document.getElementById('s-' + cssKey(t.dataset.run)); el.open = true; await runStep(t.dataset.run); BUSY = false; toggleBusy(false); renderNeeds(); }
+  else if (t.dataset.runpos) { if (BUSY) return; BUSY = true; STOP = false; toggleBusy(true); await runPosition(t.dataset.runpos); BUSY = false; toggleBusy(false); renderNeeds(); }
+  else if (t.dataset.reset) { const s = STEP[t.dataset.reset]; $(`#s-${cssKey(s.key)} .eds`).innerHTML = editorHTML(s); }
+  else if (t.dataset.man) { const r = RESULTS[t.dataset.key]; r.manual[t.dataset.man] = t.dataset.v === '1';
+    r.calls.forEach((rec) => (rec.checks || []).forEach((c) => { if (c.manual === t.dataset.man) { c.ok = t.dataset.v === '1'; c.pending = false; c.actual = c.ok ? 'подтверждено' : 'не подтверждено'; } }));
+    r.status = statusOf(r); renderResult(t.dataset.key); renderTotals(); }
+  else if (t.dataset.alice) { RESULTS[t.dataset.alice] = { status: t.dataset.v === '1' ? 'PASS' : 'FAIL', calls: [], manual: {} }; renderResult(t.dataset.alice); renderTotals(); }
+  else if (t.classList.contains('copy')) { e.preventDefault(); navigator.clipboard.writeText(t.dataset.curl).then(() => { const x = t.textContent; t.textContent = 'Скопировано'; setTimeout(() => { t.textContent = x; }, 1200); }); }
+  else if (t.id === 'runall') runAll();
+  else if (t.id === 'stop') STOP = true;
+  else if (t.id === 'clearvars') { if (confirm(`Очистить переменные из ответов (токены, id) и cookie-сессии админки окружения «${ENV_NAME}»?`)) { VARS = {}; saveVars(); fetch('/__reset', { method: 'POST', headers: { 'X-PMI': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix: ENV_NAME + ':' }) }); renderNeeds(); } }
+  else if (t.id === 'resetenv') { if (confirm(`Заполнить окружение «${ENV_NAME}» примером — стендом Dev из ПМИ? Текущие значения в нём заменятся, свои переменные останутся.`)) { const own = Object.fromEntries(Object.entries(ENV).filter(([k]) => !(k in ENV_DEFAULTS))); ENV = Object.assign({}, ENV_DEFAULTS, own, { installationId: ENV.installationId }); saveEnv(); renderEnv(); renderNeeds(); } }
+  else if (t.id === 'envnew') createEnv(false);
+  else if (t.id === 'envcopy') createEnv(true);
+  else if (t.id === 'envdel') deleteEnv();
+  else if (t.id === 'addvar') {
+    const k = (prompt('Имя своей переменной (латиница, цифры, «_»). В запросах она подставляется как {{имя}}:') || '').trim();
+    if (!k) return;
+    if (!ENVFILE.KEY_RE.test(k)) return alert('Имя: латиница, цифры и «_», не с цифры.');
+    if (k in ENV) return alert(`Переменная {{${k}}} уже есть.`);
+    ENV[k] = ''; renderEnv(); const inp = document.querySelector(`[data-env="${k}"]`); if (inp) inp.focus(); saveEnv();
+  }
+  else if (t.dataset.delenv) { if (confirm(`Удалить переменную {{${t.dataset.delenv}}} из окружения «${ENV_NAME}»?`)) { delete ENV[t.dataset.delenv]; saveEnv(); renderEnv(); renderNeeds(); } }
+  else if (t.id === 'export') {
+    const data = { exportedAt: new Date().toISOString(), envName: ENV_NAME, env: Object.fromEntries(Object.entries(ENV).filter(([k]) => !/Pass|apiKey|token|secret/i.test(k))), results: Object.fromEntries(Object.entries(RESULTS).map(([k, r]) => [k, { status: r.status, error: r.error, calls: r.calls.map((c) => ({ sent: c.sent, status: c.resp && c.resp.status, response: c.resp && (c.resp.json !== undefined ? c.resp.json : c.resp.text), checks: c.checks })) }])) };
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' })); a.download = `pmi8-results-${localDate(new Date())}.json`; a.click();
+  }
+  else if (t.classList.contains('chip') && t.dataset.f) { document.querySelectorAll('.chip[data-f]').forEach((x) => x.classList.remove('on')); t.classList.add('on'); applyFilter(); }
+});
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.id === 'envsel') {
+    if (t.value === ENV_NAME) return;
+    if (Object.keys(RESULTS).length && !confirm(`Переключиться на окружение «${t.value}»? Результаты прогона на странице сбросятся.`)) { t.value = ENV_NAME; return; }
+    return switchEnv(t.value);
+  }
+  if (t.dataset.env) { ENV[t.dataset.env] = t.value.trim(); saveEnv(); renderNeeds(); }
+  if (t.dataset.var) { let v = t.value; try { if (/^[[{"]|^(true|false|null|-?\d+(\.\d+)?)$/.test(v.trim())) v = JSON.parse(v); } catch (x) { /* строка */ } VARS[t.dataset.var] = v; saveVars(); }
+});
+function applyFilter() {
+  const f = ($('.chip.on[data-f]') || {}).dataset.f || 'all'; const q = $('#q').value.trim().toLowerCase();
+  document.querySelectorAll('.step').forEach((s) => {
+    const st = s.dataset.status; const okF = f === 'all' || (f === 'PASS' && st === 'PASS') || (f === 'FAIL' && (st === 'FAIL' || st === 'ERROR')) || (f === 'NONE' && !['PASS', 'FAIL', 'ERROR'].includes(st));
+    s.classList.toggle('hide', !(okF && (!q || s.dataset.search.includes(q))));
+  });
+  document.querySelectorAll('.pos').forEach((p) => p.classList.toggle('hide', !p.querySelector('.step:not(.hide)')));
+}
+document.addEventListener('input', (e) => { if (e.target.id === 'q') applyFilter(); });
+document.addEventListener('DOMContentLoaded', async () => {
+  await initEnv();
+  render();
+  if (ENV_STATE !== 'file') $('#envpanel').open = true;
+  if (location.protocol === 'file:') $('#fileWarn').style.display = '';
+});
+</script>
+</body></html>
